@@ -1037,10 +1037,34 @@ a,
   line-height: 1.6;
 }
 
+/* 隐藏部分 Netlify 宿主注入的默认浮标；页面内 CSS 只能到 iframe/宿主元素这一层。 */
+#netlify-badge,
+#netlify-badge iframe,
+iframe#netlify-badge,
+iframe[id*="netlify-badge" i],
+iframe[src*="netlify.com"],
+iframe[title*="Netlify" i],
+div[data-netlify-badge],
+[class*="netlify-badge" i] {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  position: fixed !important;
+  top: -9999px !important;
+  left: -9999px !important;
+  z-index: -2147483647 !important;
+}
+
 .join-fab {
   position: fixed;
-  z-index: 30;
-  right: clamp(18px, 3vw, 32px);
+  z-index: 2147483000;
+  left: max(clamp(18px, 3vw, 32px), env(safe-area-inset-left));
+  right: auto;
   bottom: calc(22px + env(safe-area-inset-bottom));
   display: inline-flex;
   align-items: center;
@@ -1850,7 +1874,8 @@ a,
   }
 
   .join-fab {
-    right: 15px;
+    left: max(15px, env(safe-area-inset-left));
+    right: auto;
     bottom: calc(16px + env(safe-area-inset-bottom));
     gap: 6px;
     min-height: 44px;
