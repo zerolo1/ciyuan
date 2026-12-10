@@ -4,14 +4,32 @@
 
 ## 本地预览
 
-`data.json` 是通过 `fetch` 读取的，直接双击 `index.html` 会被浏览器拦截。请在此文件夹中启动一个静态服务器：
+> **不要直接双击 `index.html`。** `data.json` 是通过 `fetch` 读取的，`file://` 页面会被浏览器的同源策略拦截，从而显示“读取失败”。
+
+请先进入项目文件夹，再启动一个静态服务器：
 
 ```bash
 cd xining-makeup-atlas
 python -m http.server 8000
 ```
 
-然后打开 <http://127.0.0.1:8000>。
+然后**在浏览器地址栏打开** <http://127.0.0.1:8000>。
+
+如果电脑没有 Python，也可以用 Node.js：
+
+```bash
+cd xining-makeup-atlas
+npx serve -l 8000
+```
+
+同样打开 <http://127.0.0.1:8000>。看到 `data.json` 请求返回 200 即表示加载正常。
+
+### 仍然读取失败时
+
+1. 确认终端里运行服务的目录就是包含 `index.html` 和 `data.json` 的 `xining-makeup-atlas`。
+2. 确认浏览器访问的是 `http://127.0.0.1:8000`，而不是 `file:///.../index.html`。
+3. 检查 `data.json` 是否为合法 JSON（不能有注释和多余的逗号）。
+4. 前端实际读取的字段是 `styles`（数组），不是单数 `style`。
 
 ## 文件说明
 
