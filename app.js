@@ -1,0 +1,656 @@
+(function () {
+  "use strict";
+
+  const DATA_URL = "./data.json";
+  const ALL_ROLES = "全部";
+
+  const PALETTES = [
+    { key: "rose", glow: "rgba(255, 174, 207, 0.42)" },
+    { key: "peach", glow: "rgba(255, 201, 177, 0.36)" },
+    { key: "lilac", glow: "rgba(194, 170, 255, 0.38)" },
+    { key: "sky", glow: "rgba(169, 207, 255, 0.34)" },
+    { key: "mint", glow: "rgba(158, 225, 200, 0.32)" },
+    { key: "butter", glow: "rgba(255, 222, 154, 0.36)" }
+  ];
+
+  const ICONS = {
+    pin: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s6.5-5.7 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.3 6.5 11 6.5 11Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.6"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13.5 6.5 19 12l-5.5 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  const elements = {
+    cardGrid: document.getElementById("cardGrid"),
+    filters: document.getElementById("filters"),
+    loadState: document.getElementById("loadState"),
+    errorState: document.getElementById("errorState"),
+    errorMessage: document.getElementById("errorMessage"),
+    emptyState: document.getElementById("emptyState"),
+    retryButton: document.getElementById("retryButton"),
+    artistCount: document.getElementById("artistCount"),
+    updateDate: document.getElementById("updateDate"),
+    demoNotice: document.getElementById("demoNotice"),
+    contactDialog: document.getElementById("contactDialog"),
+    dialogClose: document.getElementById("dialogClose"),
+    dialogAvatar: document.getElementById("dialogAvatar"),
+    dialogName: document.getElementById("dialogName"),
+    dialogRole: document.getElementById("dialogRole"),
+    dialogPlatform: document.getElementById("dialogPlatform"),
+    dialogAccount: document.getElementById("dialogAccount"),
+    dialogNote: document.getElementById("dialogNote"),
+    copyButton: document.getElementById("copyButton"),
+    profileLink: document.getElementById("profileLink"),
+    copyFeedback: document.getElementById("copyFeedback")
+  };
+
+  const state = {
+    artists: [],
+    activeRole: ALL_ROLES,
+    currentArtist: null,
+    copyResetTimer: 0
+  };
+
+  init();
+
+  function init() {
+    bindDialogEvents();
+    elements.retryButton.addEventListener("click", loadArtists);
+    loadArtists();
+  }
+
+  async function loadArtists() {
+    showLoading();
+
+    try {
+      const response = await fetch(DATA_URL, { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      const data = await response.json();
+      if (!Array.isArray(data.artists)) {
+        throw new Error("data.json 缺少 artists 数组。");
+      }
+
+      const artists = data.artists.map(normalizeArtist).filter(Boolean);
+      if (artists.length !== data.artists.length) {
+        console.warn("图鉴中有部分档案缺少 name，已自动跳过。");
+      }
+
+      state.artists = artists;
+      updatePageMeta(data.meta && typeof data.meta === "object" ? data.meta : {});
+      buildFilters();
+      renderCards();
+      finishLoading();
+    } catch (error) {
+      console.error("图鉴数据加载失败：", error);
+      showError(error);
+    }
+  }
+
+  function normalizeArtist(artist) {
+    if (!artist || typeof artist !== "object") {
+      return null;
+    }
+
+    const name = toText(artist.name);
+    if (!name) {
+      return null;
+    }
+
+    return {
+      id: toText(artist.id),
+      name,
+      role: getRoleLabel(artist.role),
+      avatar: toText(artist.avatar),
+      location: toText(artist.location),
+      status: toText(artist.status),
+      styles: normalizeStyles(artist.styles),
+      price: toText(artist.price),
+      priceNote: toText(artist.priceNote),
+      contact: normalizeContact(artist.contact)
+    };
+  }
+
+  function normalizeStyles(styles) {
+    if (Array.isArray(styles)) {
+      return styles.map(toText).filter(Boolean);
+    }
+
+    if (typeof styles === "string") {
+      return styles
+        .split(/[,，、/]/)
+        .map((style) => style.trim())
+        .filter(Boolean);
+    }
+
+    return [];
+  }
+
+  function normalizeContact(contact) {
+    const value = contact && typeof contact === "object" ? contact : {};
+
+    return {
+      platform: toText(value.platform) || "联系方式",
+      account: toText(value.account),
+      note: toText(value.note) || "复制账号后，移步对应平台联系。",
+      url: toText(value.url)
+    };
+  }
+
+  function toText(value) {
+    if (value === null || value === undefined) {
+      return "";
+    }
+    return String(value).trim();
+  }
+
+  function getRoleLabel(role) {
+    const raw = Array.isArray(role) ? role.map(toText).filter(Boolean).join(" · ") : toText(role);
+    return raw || "妆造师";
+  }
+
+  function getRoleTokens(role) {
+    return getRoleLabel(role)
+      .split(/\s*[\/·、,，|]\s*/)
+      .map((token) => token.trim())
+      .filter(Boolean);
+  }
+
+  function updatePageMeta(meta) {
+    const count = state.artists.length;
+    elements.artistCount.textContent = String(count).padStart(2, "0");
+
+    const updatedAt = toText(meta.updatedAt);
+    elements.updateDate.textContent = updatedAt || "刚刚";
+    if (updatedAt) {
+      const dateValue = /^\d{4}[./-]\d{1,2}[./-]\d{1,2}$/.test(updatedAt)
+        ? updatedAt.replace(/[./]/g, "-")
+        : updatedAt;
+      elements.updateDate.setAttribute("datetime", dateValue);
+    } else {
+      elements.updateDate.removeAttribute("datetime");
+    }
+
+    elements.demoNotice.hidden = meta.demo !== true;
+  }
+
+  function buildFilters() {
+    const roles = [];
+    state.artists.forEach((artist) => {
+      getRoleTokens(artist.role).forEach((role) => {
+        if (!roles.includes(role)) {
+          roles.push(role);
+        }
+      });
+    });
+
+    if (state.activeRole !== ALL_ROLES && !roles.includes(state.activeRole)) {
+      state.activeRole = ALL_ROLES;
+    }
+
+    elements.filters.replaceChildren();
+    if (roles.length === 0) {
+      elements.filters.hidden = true;
+      return;
+    }
+
+    elements.filters.hidden = false;
+    [ALL_ROLES, ...roles].forEach((role) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "filter-button";
+      button.textContent = role;
+      button.dataset.role = role;
+      button.setAttribute("aria-pressed", String(role === state.activeRole));
+      button.addEventListener("click", () => {
+        if (state.activeRole === role) {
+          return;
+        }
+        state.activeRole = role;
+        elements.filters.querySelectorAll(".filter-button").forEach((item) => {
+          item.setAttribute("aria-pressed", String(item.dataset.role === role));
+        });
+        renderCards();
+      });
+      elements.filters.append(button);
+    });
+  }
+
+  function getVisibleArtists() {
+    if (state.activeRole === ALL_ROLES) {
+      return state.artists;
+    }
+    return state.artists.filter((artist) => getRoleTokens(artist.role).includes(state.activeRole));
+  }
+
+  function renderCards() {
+    const visibleArtists = getVisibleArtists();
+    elements.cardGrid.replaceChildren();
+
+    visibleArtists.forEach((artist, visibleIndex) => {
+      const originalIndex = state.artists.indexOf(artist);
+      elements.cardGrid.append(createCard(artist, originalIndex, visibleIndex));
+    });
+
+    const isEmpty = visibleArtists.length === 0;
+    elements.emptyState.hidden = !isEmpty;
+    elements.cardGrid.hidden = isEmpty;
+    elements.cardGrid.setAttribute("aria-busy", "false");
+  }
+
+  function createCard(artist, originalIndex, visibleIndex) {
+    const palette = getPalette(artist.name);
+    const card = document.createElement("article");
+    card.className = "artist-card";
+    card.style.setProperty("--delay", Math.min(visibleIndex, 7) * 55 + "ms");
+    card.style.setProperty("--glow", palette.glow);
+
+    const headingId = "artist-name-" + originalIndex;
+    card.setAttribute("aria-labelledby", headingId);
+
+    const head = document.createElement("div");
+    head.className = "artist-head";
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    fillAvatar(avatar, artist, palette);
+
+    const identity = document.createElement("div");
+    identity.className = "identity";
+
+    const nameLine = document.createElement("div");
+    nameLine.className = "name-line";
+
+    const name = document.createElement("h2");
+    name.className = "artist-name";
+    name.id = headingId;
+    name.textContent = artist.name;
+
+    const role = document.createElement("span");
+    role.className = "role-pill";
+    role.textContent = artist.role;
+
+    nameLine.append(name, role);
+    identity.append(nameLine);
+
+    const meta = document.createElement("p");
+    meta.className = "artist-meta";
+
+    if (artist.location) {
+      meta.insertAdjacentHTML("beforeend", ICONS.pin);
+      const location = document.createElement("span");
+      location.textContent = artist.location;
+      meta.append(location);
+    }
+
+    if (artist.location && artist.status) {
+      const separator = document.createElement("span");
+      separator.className = "meta-separator";
+      separator.setAttribute("aria-hidden", "true");
+      separator.textContent = "·";
+      meta.append(separator);
+    }
+
+    if (artist.status) {
+      const status = document.createElement("span");
+      status.className = "status " + (isAvailable(artist.status) ? "status--open" : "status--busy");
+      status.textContent = artist.status;
+      meta.append(status);
+    }
+
+    if (meta.childNodes.length > 0) {
+      identity.append(meta);
+    }
+
+    head.append(avatar, identity);
+
+    const cardNumber = document.createElement("span");
+    cardNumber.className = "card-number";
+    cardNumber.setAttribute("aria-hidden", "true");
+    cardNumber.textContent = "NO." + String(originalIndex + 1).padStart(2, "0");
+    head.append(cardNumber);
+
+    const styleList = document.createElement("div");
+    styleList.className = "style-list";
+    styleList.setAttribute("aria-label", "擅长风格");
+    artist.styles.forEach((style) => {
+      const tag = document.createElement("span");
+      tag.className = "style-tag";
+      tag.textContent = style;
+      styleList.append(tag);
+    });
+
+    const footer = document.createElement("div");
+    footer.className = "card-footer";
+
+    const price = document.createElement("div");
+    price.className = "price";
+
+    const priceLabel = document.createElement("span");
+    priceLabel.className = "price-label";
+    priceLabel.textContent = "参考价格";
+
+    const priceValue = document.createElement("p");
+    priceValue.className = "price-value";
+    priceValue.textContent = artist.price || "价格私聊";
+
+    price.append(priceLabel, priceValue);
+
+    if (artist.priceNote) {
+      const priceNote = document.createElement("p");
+      priceNote.className = "price-note";
+      priceNote.textContent = artist.priceNote;
+      price.append(priceNote);
+    }
+
+    const contactButton = document.createElement("button");
+    contactButton.type = "button";
+    contactButton.className = "contact-button";
+    contactButton.setAttribute("aria-haspopup", "dialog");
+    contactButton.setAttribute("aria-label", "联系" + artist.name);
+    contactButton.innerHTML = "<span>联系Ta</span>" + ICONS.arrow;
+    contactButton.addEventListener("click", () => openContact(artist, palette));
+
+    footer.append(price, contactButton);
+    card.append(head, styleList, footer);
+
+    return card;
+  }
+
+  function isAvailable(status) {
+    return /可约|接单/.test(status) && !/不可约|已满|排满/.test(status);
+  }
+
+  function getPalette(name) {
+    let hash = 0;
+    for (const character of String(name)) {
+      hash = (hash * 31 + character.codePointAt(0)) >>> 0;
+    }
+    return PALETTES[hash % PALETTES.length];
+  }
+
+  function fillAvatar(element, artist, palette) {
+    PALETTES.forEach((item) => element.classList.remove("avatar--" + item.key));
+    element.classList.add("avatar--" + palette.key);
+    element.replaceChildren();
+
+    const avatar = artist.avatar;
+    if (isImageSource(avatar)) {
+      const image = document.createElement("img");
+      image.src = avatar;
+      image.alt = "";
+      image.loading = "lazy";
+      image.addEventListener("error", () => {
+        image.remove();
+        element.textContent = getFallbackAvatar(artist.name);
+      });
+      element.append(image);
+      return;
+    }
+
+    element.textContent = avatar || getFallbackAvatar(artist.name);
+  }
+
+  function getFallbackAvatar(name) {
+    return Array.from(name)[0] || "✧";
+  }
+
+  function isImageSource(value) {
+    return /^(?:https?:\/\/|data:image\/|\.{0,2}\/)/i.test(value);
+  }
+
+  function showLoading() {
+    elements.loadState.hidden = false;
+    elements.errorState.hidden = true;
+    elements.emptyState.hidden = true;
+    elements.cardGrid.setAttribute("aria-busy", "true");
+
+    if (elements.filters.children.length > 0) {
+      elements.filters.hidden = true;
+    }
+
+    elements.retryButton.disabled = true;
+    elements.retryButton.textContent = "重试中…";
+  }
+
+  function finishLoading() {
+    elements.loadState.hidden = true;
+    elements.errorState.hidden = true;
+    elements.cardGrid.setAttribute("aria-busy", "false");
+  }
+
+  function showError(error) {
+    elements.loadState.hidden = true;
+    elements.errorState.hidden = false;
+    elements.emptyState.hidden = true;
+    elements.cardGrid.setAttribute("aria-busy", "false");
+    elements.cardGrid.replaceChildren();
+    elements.filters.replaceChildren();
+    elements.filters.hidden = true;
+    state.artists = [];
+    elements.artistCount.textContent = "—";
+    elements.updateDate.textContent = "—";
+    elements.demoNotice.hidden = true;
+    elements.retryButton.disabled = false;
+    elements.retryButton.textContent = "再试一次";
+    elements.errorMessage.textContent = getErrorMessage(error);
+  }
+
+  function getErrorMessage(error) {
+    if (window.location.protocol === "file:") {
+      return "浏览器不允许网页直接读取本地 data.json。请在当前文件夹启动一个本地服务器，例如运行 python -m http.server 8000，再打开 http://localhost:8000。";
+    }
+
+    if (error instanceof SyntaxError) {
+      return "data.json 的格式有误，请检查逗号、引号和括号是否完整。";
+    }
+
+    if (error && /^HTTP \d+/.test(error.message)) {
+      return "没能读取 data.json（" + error.message + "），请确认文件已经上传，并与网页放在同一目录。";
+    }
+
+    return "请确认 data.json 与网页位于同一目录，且文件内容使用的是有效 JSON 格式。";
+  }
+
+  function openContact(artist, palette) {
+    state.currentArtist = artist;
+    const contact = artist.contact;
+    const avatar = elements.dialogAvatar;
+
+    PALETTES.forEach((item) => avatar.classList.remove("avatar--" + item.key));
+    avatar.classList.add("avatar--" + palette.key);
+    avatar.replaceChildren();
+    if (isImageSource(artist.avatar)) {
+      const image = document.createElement("img");
+      image.src = artist.avatar;
+      image.alt = "";
+      image.addEventListener("error", () => {
+        image.remove();
+        avatar.textContent = getFallbackAvatar(artist.name);
+      });
+      avatar.append(image);
+    } else {
+      avatar.textContent = artist.avatar || getFallbackAvatar(artist.name);
+    }
+
+    elements.dialogName.textContent = artist.name;
+    elements.dialogPlatform.textContent = contact.platform;
+    elements.dialogRole.textContent = [artist.role, artist.location, artist.status]
+      .filter(Boolean)
+      .join(" · ");
+    elements.dialogAccount.textContent = contact.account || "暂未公开联系方式";
+    elements.dialogNote.textContent = contact.note;
+    elements.copyFeedback.textContent = "";
+    resetCopyButton();
+
+    const hasAccount = Boolean(contact.account);
+    elements.copyButton.disabled = !hasAccount;
+    elements.copyButton.textContent = hasAccount ? getCopyLabel(contact.platform) : "暂无联系方式";
+
+    const safeUrl = /^https?:\/\//i.test(contact.url) ? contact.url : "";
+    if (safeUrl) {
+      elements.profileLink.href = safeUrl;
+      elements.profileLink.hidden = false;
+    } else {
+      elements.profileLink.hidden = true;
+      elements.profileLink.removeAttribute("href");
+    }
+
+    if (typeof elements.contactDialog.showModal === "function") {
+      if (!elements.contactDialog.open) {
+        elements.contactDialog.showModal();
+      }
+    } else {
+      elements.contactDialog.setAttribute("open", "");
+    }
+
+    document.body.classList.add("is-locked");
+    window.requestAnimationFrame(() => {
+      if (hasAccount) {
+        elements.copyButton.focus({ preventScroll: true });
+      } else {
+        elements.dialogClose.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  function getCopyLabel(platform) {
+    if (platform.includes("微信")) {
+      return "复制微信号";
+    }
+    if (platform.includes("小红书")) {
+      return "复制小红书号";
+    }
+    if (/B站|哔哩|bilibili/i.test(platform)) {
+      return "复制 B 站账号";
+    }
+    return "复制账号";
+  }
+
+  function resetCopyButton() {
+    window.clearTimeout(state.copyResetTimer);
+    elements.copyButton.classList.remove("is-copied");
+  }
+
+  function closeContactDialog() {
+    if (typeof elements.contactDialog.close === "function" && elements.contactDialog.open) {
+      elements.contactDialog.close();
+    } else {
+      elements.contactDialog.removeAttribute("open");
+      document.body.classList.remove("is-locked");
+    }
+  }
+
+  function bindDialogEvents() {
+    elements.dialogClose.addEventListener("click", closeContactDialog);
+
+    elements.contactDialog.addEventListener("click", (event) => {
+      if (event.target === elements.contactDialog) {
+        closeContactDialog();
+      }
+    });
+
+    elements.contactDialog.addEventListener("close", () => {
+      document.body.classList.remove("is-locked");
+      window.clearTimeout(state.copyResetTimer);
+      state.currentArtist = null;
+      elements.copyFeedback.textContent = "";
+      elements.copyButton.classList.remove("is-copied");
+    });
+
+    elements.copyButton.addEventListener("click", copyCurrentAccount);
+
+    elements.profileLink.addEventListener("click", () => {
+      closeContactDialog();
+    });
+  }
+
+  async function copyCurrentAccount() {
+    const artist = state.currentArtist;
+    if (!artist || !artist.contact.account) {
+      return;
+    }
+
+    const account = artist.contact.account;
+    elements.copyFeedback.textContent = "";
+    elements.copyButton.classList.remove("is-copied");
+    elements.copyButton.textContent = "正在复制…";
+
+    try {
+      await copyText(account);
+      if (state.currentArtist !== artist) {
+        return;
+      }
+
+      elements.copyButton.classList.add("is-copied");
+      elements.copyButton.textContent = "已复制 ✓";
+      elements.copyFeedback.textContent = "已复制：" + account;
+
+      window.clearTimeout(state.copyResetTimer);
+      state.copyResetTimer = window.setTimeout(() => {
+        if (!elements.contactDialog.open || state.currentArtist !== artist) {
+          return;
+        }
+        elements.copyButton.classList.remove("is-copied");
+        elements.copyButton.textContent = getCopyLabel(artist.contact.platform);
+        elements.copyFeedback.textContent = "";
+      }, 2200);
+    } catch (error) {
+      console.error("复制失败：", error);
+      if (state.currentArtist === artist) {
+        elements.copyButton.classList.remove("is-copied");
+        elements.copyButton.textContent = getCopyLabel(artist.contact.platform);
+        elements.copyFeedback.textContent = "自动复制失败，请长按上方账号手动复制。";
+      }
+    }
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await withTimeout(navigator.clipboard.writeText(text), 1200);
+        return;
+      } catch (error) {
+        // 某些浏览器会拒绝剪贴板权限，继续尝试兼容方案。
+      }
+    }
+
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.top = "0";
+    textarea.style.left = "-9999px";
+    textarea.style.opacity = "0";
+    document.body.append(textarea);
+    textarea.select();
+    textarea.setSelectionRange(0, textarea.value.length);
+
+    const copied = document.execCommand("copy");
+    textarea.remove();
+
+    if (!copied) {
+      throw new Error("浏览器不支持复制操作。");
+    }
+  }
+
+  function withTimeout(promise, milliseconds) {
+    return new Promise((resolve, reject) => {
+      const timer = window.setTimeout(() => {
+        reject(new Error("剪贴板响应超时。"));
+      }, milliseconds);
+
+      promise.then(
+        (value) => {
+          window.clearTimeout(timer);
+          resolve(value);
+        },
+        (error) => {
+          window.clearTimeout(timer);
+          reject(error);
+        }
+      );
+    });
+  }
+})();

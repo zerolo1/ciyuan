@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "updatedAt": "2026.12.10",
+    "demo": true
+  },
+  "artists": [
+    {
+      "id": "lizi",
+      "name": "栗子",
+      "role": "妆娘",
+      "avatar": "🌰",
+      "location": "城西区",
+      "status": "可约",
+      "styles": ["甜妹", "Lolita", "JK"],
+      "price": "¥80 起",
+      "priceNote": "基础妆面 · 不含假发",
+      "contact": {
+        "platform": "微信",
+        "account": "lizi_demo",
+        "note": "添加请备注「西宁漫展」",
+        "url": ""
+      }
+    },
+    {
+      "id": "zisu",
+      "name": "紫苏",
+      "role": "毛娘",
+      "avatar": "🪄",
+      "location": "城中区",
+      "status": "可约",
+      "styles": ["古风造型", "万用毛", "假发养护"],
+      "price": "¥120 起",
+      "priceNote": "基础造型 · 不含假发购买",
+      "contact": {
+        "platform": "微信",
+        "account": "zisu_demo",
+        "note": "带角色图和假发状态来聊，回复更快",
+        "url": ""
+      }
+    },
+    {
+      "id": "taotao",
+      "name": "桃桃",
+      "role": "妆娘",
+      "avatar": "🍑",
+      "location": "城东区",
+      "status": "排单中",
+      "styles": ["日系", "少年感", "舞台妆"],
+      "price": "¥100 起",
+      "priceNote": "含基础假睫毛",
+      "contact": {
+        "platform": "小红书",
+        "account": "@taotao_demo",
+        "note": "私信发送角色图，并备注「漫展约妆」",
+        "url": ""
+      }
+    },
+    {
+      "id": "aci",
+      "name": "阿瓷",
+      "role": "妆娘",
+      "avatar": "🦋",
+      "location": "海湖新区",
+      "status": "可约",
+      "styles": ["古风", "妖系", "国创"],
+      "price": "¥150 起",
+      "priceNote": "复杂妆造另议",
+      "contact": {
+        "platform": "B站",
+        "account": "阿瓷的Demo号",
+        "note": "私信发送「西宁漫展」获取近期排期",
+        "url": ""
+      }
+    },
+    {
+      "id": "xiaoman",
+      "name": "小满",
+      "role": "毛娘",
+      "avatar": "🌙",
+      "location": "城北区",
+      "status": "可约",
+      "styles": ["日系短毛", "原宿", "修剪定型"],
+      "price": "¥90 起",
+      "priceNote": "自带假发可减 20",
+      "contact": {
+        "platform": "微信",
+        "account": "xiaoman_demo",
+        "note": "添加请备注「毛娘」",
+        "url": ""
+      }
+    },
+    {
+      "id": "luming",
+      "name": "鹿鸣",
+      "role": "妆娘 · 毛娘",
+      "avatar": "🦌",
+      "location": "海湖新区",
+      "status": "可约",
+      "styles": ["仿妆", "Cos", "舞台妆"],
+      "price": "¥160 起",
+      "priceNote": "可妆造一体打包",
+      "contact": {
+        "platform": "微信",
+        "account": "luming_demo",
+        "note": "添加请备注角色与漫展日期",
+        "url": ""
+      }
+    }
+  ]
+}
