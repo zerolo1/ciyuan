@@ -58,7 +58,7 @@ npx serve -l 8000
   "contact": {
     "platform": "微信",
     "account": "your_wechat_id",
-    "note": "添加请备注「西宁漫展」",
+    "note": "添加请备注「漫展约妆」",
     "url": ""
   }
 }
