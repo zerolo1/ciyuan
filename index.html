@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#fff7fb">
-  <meta name="description" content="二次元妆造图鉴：收录漫展妆娘、毛娘与妆造师，持续更新中。">
-  <title>二次元妆造图鉴（持续更新中）</title>
+  <meta name="description" content="次元指南：收录漫展妆娘、毛娘、摄影与道具创作者，持续更新中。">
+  <title>次元指南（持续更新中）</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23ff83b8'/%3E%3Cstop offset='1' stop-color='%238d75f5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M32 4l7 21 21 7-21 7-7 21-7-21-21-7 21-7z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -21,7 +21,7 @@
     <header class="hero">
       <p class="eyebrow">
         <span class="eyebrow__line"></span>
-        <span>COS MAKEUP GUIDE</span>
+        <span>COSPLAY CREATOR GUIDE</span>
         <span class="eyebrow__line"></span>
       </p>
 
@@ -52,20 +52,20 @@
         </svg>
 
         <h1 class="hero__title">
-          <span class="hero__title-main">二次元妆造图鉴</span>
+          <span class="hero__title-main">次元指南</span>
           <span class="hero__status"><span class="hero__status-dot" aria-hidden="true"></span>（持续更新中）</span>
         </h1>
       </div>
 
       <p class="hero__subtitle">
         找到懂你角色的那个人。
-        <span>从妆面到假发，把喜欢的角色带到漫展现场。</span>
+        <span>从妆造到摄影，把喜欢的角色带到漫展现场。</span>
       </p>
 
       <div class="hero__meta" aria-label="图鉴信息">
         <span class="meta-pill">
           <strong id="artistCount">—</strong>
-          <span>位妆造师已收录</span>
+          <span>位创作者已收录</span>
         </span>
         <span class="meta-pill meta-pill--update">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -78,7 +78,7 @@
 
       <div class="demo-notice" id="demoNotice" hidden>
         <span class="demo-notice__spark" aria-hidden="true">✦</span>
-        <span>当前为示例档案，联系方式均为占位。发布前请编辑 <code>data.json</code> 替换成真实名单。</span>
+        <span>本图鉴处于内测招募中，欢迎本地太太入驻。</span>
       </div>
     </header>
 
@@ -86,7 +86,7 @@
       <section class="gallery" aria-labelledby="galleryTitle">
         <div class="section-bar">
           <div class="section-heading">
-            <p class="section-kicker">MAKEUP ARTISTS</p>
+            <p class="section-kicker">CREATORS &amp; STUDIOS</p>
             <h2 class="section-title" id="galleryTitle">本期图鉴<span aria-hidden="true">。</span></h2>
           </div>
           <div class="filters" id="filters" role="group" aria-label="按类型筛选" hidden></div>
@@ -106,10 +106,10 @@
           <button class="retry-button" id="retryButton" type="button">再试一次</button>
         </div>
 
-        <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-state" id="emptyState" role="status" aria-live="polite" hidden>
           <span aria-hidden="true">✧</span>
-          <h3>这里还空着</h3>
-          <p>换个分类看看，或者往 <code>data.json</code> 里添加第一位妆造师。</p>
+          <h3 id="emptyTitle">暂无数据</h3>
+          <p id="emptyMessage">该分类还在招募中，欢迎点击「✨ 免费入驻」自荐或推荐身边的太太。</p>
         </div>
       </section>
     </main>
@@ -117,9 +117,14 @@
     <footer class="footer">
       <span class="footer__mark" aria-hidden="true">✦</span>
       <p class="footer__notice">本图鉴纯属为爱发电，免费收录，交易请走正规平台。</p>
-      <p class="footer__tiny">二次元妆造图鉴 · 民间同好整理</p>
+      <p class="footer__tiny">次元指南 · 民间同好整理</p>
     </footer>
   </div>
+
+  <button class="join-fab" id="joinButton" type="button" aria-haspopup="dialog" aria-controls="joinDialog">
+    <span class="join-fab__spark" aria-hidden="true">✨</span>
+    <span>免费入驻</span>
+  </button>
 
   <dialog class="contact-dialog" id="contactDialog" aria-labelledby="dialogName">
     <div class="dialog-card">
@@ -157,6 +162,43 @@
 
       <p class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
       <p class="dialog-tip">复制账号后，移步对应平台联系。请通过正规平台交易，保护个人隐私。</p>
+    </div>
+  </dialog>
+
+  <dialog class="contact-dialog join-dialog" id="joinDialog" aria-labelledby="joinTitle" aria-describedby="joinCopy">
+    <div class="dialog-card join-dialog__card">
+      <button class="dialog-close" id="joinDialogClose" type="button" aria-label="关闭入驻提示">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="join-art" aria-hidden="true">
+        <span class="join-art__star">✦</span>
+        <span class="join-art__main">✨</span>
+        <span class="join-art__dot">✧</span>
+      </div>
+
+      <p class="dialog-kicker">JOIN THE GUIDE</p>
+      <h2 class="dialog-name" id="joinTitle">免费入驻</h2>
+      <p class="dialog-role">把你的手艺，介绍给更多同好</p>
+
+      <div class="contact-panel join-panel">
+        <span class="platform-pill">内测招募</span>
+        <p class="join-copy" id="joinCopy">目前为人工免费收录阶段，请联系图鉴主理人（附上你的微信号或二维码）提交资料，或直接点击下方链接填写表单。</p>
+      </div>
+
+      <div class="join-actions">
+        <!-- 将下面的 href 替换为真实的入驻表单链接。 -->
+        <a class="copy-button join-form-button" id="joinFormLink" href="https://forms.gle/your-form-id" target="_blank" rel="noopener noreferrer">
+          <span>填写入驻表单</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+
+      <p class="join-note">免费收录 · 人工审核 · 不收任何费用</p>
     </div>
   </dialog>
 

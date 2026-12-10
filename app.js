@@ -3,6 +3,7 @@
 
   const DATA_URL = "./data.json";
   const ALL_ROLES = "全部";
+  const FILTER_CATEGORIES = [ALL_ROLES, "妆娘", "毛娘", "摄影", "道具"];
 
   const PALETTES = [
     { key: "rose", glow: "rgba(255, 174, 207, 0.42)" },
@@ -25,6 +26,8 @@
     errorState: document.getElementById("errorState"),
     errorMessage: document.getElementById("errorMessage"),
     emptyState: document.getElementById("emptyState"),
+    emptyTitle: document.getElementById("emptyTitle"),
+    emptyMessage: document.getElementById("emptyMessage"),
     retryButton: document.getElementById("retryButton"),
     artistCount: document.getElementById("artistCount"),
     updateDate: document.getElementById("updateDate"),
@@ -39,7 +42,10 @@
     dialogNote: document.getElementById("dialogNote"),
     copyButton: document.getElementById("copyButton"),
     profileLink: document.getElementById("profileLink"),
-    copyFeedback: document.getElementById("copyFeedback")
+    copyFeedback: document.getElementById("copyFeedback"),
+    joinButton: document.getElementById("joinButton"),
+    joinDialog: document.getElementById("joinDialog"),
+    joinDialogClose: document.getElementById("joinDialogClose")
   };
 
   const state = {
@@ -53,6 +59,7 @@
 
   function init() {
     bindDialogEvents();
+    bindJoinEvents();
     elements.retryButton.addEventListener("click", loadArtists);
     loadArtists();
   }
@@ -146,7 +153,7 @@
 
   function getRoleLabel(role) {
     const raw = Array.isArray(role) ? role.map(toText).filter(Boolean).join(" · ") : toText(role);
-    return raw || "妆造师";
+    return raw || "创作者";
   }
 
   function getRoleTokens(role) {
@@ -175,27 +182,14 @@
   }
 
   function buildFilters() {
-    const roles = [];
-    state.artists.forEach((artist) => {
-      getRoleTokens(artist.role).forEach((role) => {
-        if (!roles.includes(role)) {
-          roles.push(role);
-        }
-      });
-    });
-
-    if (state.activeRole !== ALL_ROLES && !roles.includes(state.activeRole)) {
+    if (!FILTER_CATEGORIES.includes(state.activeRole)) {
       state.activeRole = ALL_ROLES;
     }
 
     elements.filters.replaceChildren();
-    if (roles.length === 0) {
-      elements.filters.hidden = true;
-      return;
-    }
-
     elements.filters.hidden = false;
-    [ALL_ROLES, ...roles].forEach((role) => {
+
+    FILTER_CATEGORIES.forEach((role) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "filter-button";
@@ -233,9 +227,24 @@
     });
 
     const isEmpty = visibleArtists.length === 0;
+    if (isEmpty) {
+      updateEmptyState();
+    }
     elements.emptyState.hidden = !isEmpty;
     elements.cardGrid.hidden = isEmpty;
     elements.cardGrid.setAttribute("aria-busy", "false");
+  }
+
+  function updateEmptyState() {
+    elements.emptyTitle.textContent = "暂无数据";
+
+    if (state.activeRole === ALL_ROLES) {
+      elements.emptyMessage.textContent = "图鉴正在筹备中，欢迎点击「✨ 免费入驻」成为第一位入驻者。";
+      return;
+    }
+
+    elements.emptyMessage.textContent =
+      "「" + state.activeRole + "」分类还在招募中，欢迎点击「✨ 免费入驻」自荐或推荐身边的太太。";
   }
 
   function createCard(artist, originalIndex, visibleIndex) {
@@ -505,7 +514,7 @@
       elements.contactDialog.setAttribute("open", "");
     }
 
-    document.body.classList.add("is-locked");
+    syncBodyLock();
     window.requestAnimationFrame(() => {
       if (hasAccount) {
         elements.copyButton.focus({ preventScroll: true });
@@ -538,8 +547,39 @@
       elements.contactDialog.close();
     } else {
       elements.contactDialog.removeAttribute("open");
-      document.body.classList.remove("is-locked");
+      syncBodyLock();
     }
+  }
+
+  function openJoinDialog() {
+    const card = elements.joinDialog.querySelector(".dialog-card");
+    if (card) {
+      card.scrollTop = 0;
+    }
+
+    if (typeof elements.joinDialog.showModal === "function") {
+      if (!elements.joinDialog.open) {
+        elements.joinDialog.showModal();
+      }
+    } else {
+      elements.joinDialog.setAttribute("open", "");
+    }
+
+    syncBodyLock();
+  }
+
+  function closeJoinDialog() {
+    if (typeof elements.joinDialog.close === "function" && elements.joinDialog.open) {
+      elements.joinDialog.close();
+    } else {
+      elements.joinDialog.removeAttribute("open");
+      syncBodyLock();
+    }
+  }
+
+  function syncBodyLock() {
+    const hasOpenDialog = elements.contactDialog.open || elements.joinDialog.open;
+    document.body.classList.toggle("is-locked", hasOpenDialog);
   }
 
   function bindDialogEvents() {
@@ -552,7 +592,7 @@
     });
 
     elements.contactDialog.addEventListener("close", () => {
-      document.body.classList.remove("is-locked");
+      syncBodyLock();
       window.clearTimeout(state.copyResetTimer);
       state.currentArtist = null;
       elements.copyFeedback.textContent = "";
@@ -564,6 +604,19 @@
     elements.profileLink.addEventListener("click", () => {
       closeContactDialog();
     });
+  }
+
+  function bindJoinEvents() {
+    elements.joinButton.addEventListener("click", openJoinDialog);
+    elements.joinDialogClose.addEventListener("click", closeJoinDialog);
+
+    elements.joinDialog.addEventListener("click", (event) => {
+      if (event.target === elements.joinDialog) {
+        closeJoinDialog();
+      }
+    });
+
+    elements.joinDialog.addEventListener("close", syncBodyLock);
   }
 
   async function copyCurrentAccount() {
