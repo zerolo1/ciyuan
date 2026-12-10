@@ -1,6 +1,6 @@
 # 次元指南
 
-一个无外部依赖的极简 H5 图鉴，包含粉色 / 紫色渐变、响应式卡片、固定类型筛选、联系方式弹窗和免费入驻入口。
+一个无需额外框架的极简 H5 图鉴，包含粉色 / 紫色渐变、响应式卡片、固定类型筛选、联系方式弹窗和无需登录的站内入驻申请表。
 
 ## 本地预览
 
@@ -39,16 +39,22 @@ npx serve -l 8000
 | `styles.css` | 配色、卡片、动画与响应式样式 |
 | `app.js` | 读取数据、筛选、渲染卡片、复制联系方式 |
 | `data.json` | 创作者名单，日常只需要改这一个文件 |
+| `join.html` | 无需登录的站内入驻申请表 |
+| `join.css` | 入驻申请表的独立样式 |
+| `join.js` | 入驻申请提交、成功和失败状态 |
 
-## 入驻按钮与表单
+## 入驻按钮与 Netlify Forms
 
-页面右下角的「✨ 免费入驻」是一个外链，会通过 `target="_blank"` 在新标签页打开腾讯文档入驻申请表：
+页面右下角的「✨ 免费入驻」会在新标签页打开 [join.html](join.html)，顶部内测提示中的「查看入驻说明」也会提供同一个站内表单入口。
 
-```text
-https://docs.qq.com/form/page/DTUJHYVJRZVdNZE5Q
-```
+表单使用 **Netlify Forms** 收集，表单名为 `join-application`，访客不需要登录腾讯文档。要让它真正收到提交，需满足：
 
-顶部内测提示中的「查看入驻说明」会打开说明弹窗，弹窗里的「填写入驻表单」也指向同一个腾讯文档链接。
+1. 网站确实部署在 Netlify，而不是只部署在 GitHub Pages。
+2. 部署后进入 Netlify 后台 → **Forms**，确认能看到 `join-application`。
+3. 在 **Forms → Form notifications** 中配置邮件通知（可选，但建议开启）。
+4. 本地 `python -m http.server` 或 GitHub Pages 环境下，表单界面可以预览，但提交接口只有 Netlify 提供。
+
+如果 Netlify 后台没有出现表单，重新触发一次 Netlify 部署，并确认 `join.html` 包含在发布目录中。
 
 ## 添加一位创作者
 
@@ -98,7 +104,9 @@ https://docs.qq.com/form/page/DTUJHYVJRZVdNZE5Q
 
 ## 发布
 
-把整个 `xining-makeup-atlas` 文件夹上传到任意静态网站托管即可，例如 GitHub Pages、Cloudflare Pages、Netlify 或阿里云 OSS。不需要数据库和后端。
+主图鉴页面可以部署到任意静态托管，但**站内入驻申请表必须部署在 Netlify 上**才能收到提交。推荐把整个 `xining-makeup-atlas` 文件夹部署到同一个 Netlify 站点，这样表单和主图鉴都能正常工作。
+
+如果只部署到 GitHub Pages 等其他静态托管，`join.html` 的界面可以打开，但提交会因为缺少 Netlify Forms 接口而失败。
 
 ## 收录提醒
 
