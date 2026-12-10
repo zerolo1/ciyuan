@@ -42,13 +42,13 @@ npx serve -l 8000
 
 ## 入驻按钮与表单
 
-页面右下角的「✨ 免费入驻」会打开入驻提示弹窗。弹窗中的「填写入驻表单」目前指向占位地址：
+页面右下角的「✨ 免费入驻」是一个外链，会通过 `target="_blank"` 在新标签页打开腾讯文档入驻申请表：
 
 ```text
-https://forms.gle/your-form-id
+https://docs.qq.com/form/page/DTUJHYVJRZVdNZE5Q
 ```
 
-发布前请在 `index.html` 中搜索这个地址，替换成真实的表单链接（腾讯文档、问卷星、Google Forms 等均可）。
+顶部内测提示中的「查看入驻说明」会打开说明弹窗，弹窗里的「填写入驻表单」也指向同一个腾讯文档链接。
 
 ## 添加一位创作者
 
@@ -92,7 +92,7 @@ https://forms.gle/your-form-id
 
 ## 内测提示
 
-当 `meta.demo` 为 `true` 时，页面顶部会显示「本图鉴处于内测招募中，欢迎本地太太入驻。」。
+当 `meta.demo` 为 `true` 时，页面顶部会显示「本图鉴处于内测招募中，欢迎各位老师入驻。」。
 
 如果需要隐藏这条提示，把 `data.json` 里的 `"demo": true` 改为 `"demo": false` 即可。
 

@@ -200,10 +200,10 @@ a,
   position: relative;
   z-index: 1;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.24em 0.26em;
+  gap: 0.24em;
   max-width: 880px;
   margin: 15px auto 0;
   color: #96609e;
@@ -340,6 +340,28 @@ a,
   margin-top: 1px;
   color: #e283b3;
   font-size: 12px;
+}
+
+.demo-notice__link {
+  appearance: none;
+  display: inline;
+  margin: 0 0 0 6px;
+  padding: 0;
+  color: #a94d7e;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 650;
+  line-height: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.demo-notice__link:hover {
+  color: #7e3962;
 }
 
 .demo-notice code {
@@ -1063,9 +1085,10 @@ div[data-netlify-badge],
 .join-fab {
   position: fixed;
   z-index: 2147483000;
-  left: max(clamp(18px, 3vw, 32px), env(safe-area-inset-left));
-  right: auto;
+  right: max(clamp(18px, 3vw, 32px), env(safe-area-inset-right));
+  left: auto;
   bottom: calc(22px + env(safe-area-inset-bottom));
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1874,8 +1897,8 @@ div[data-netlify-badge],
   }
 
   .join-fab {
-    left: max(15px, env(safe-area-inset-left));
-    right: auto;
+    right: max(15px, env(safe-area-inset-right));
+    left: auto;
     bottom: calc(16px + env(safe-area-inset-bottom));
     gap: 6px;
     min-height: 44px;

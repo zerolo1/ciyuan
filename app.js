@@ -43,7 +43,7 @@
     copyButton: document.getElementById("copyButton"),
     profileLink: document.getElementById("profileLink"),
     copyFeedback: document.getElementById("copyFeedback"),
-    joinButton: document.getElementById("joinButton"),
+    joinInfoButton: document.getElementById("joinInfoButton"),
     joinDialog: document.getElementById("joinDialog"),
     joinDialogClose: document.getElementById("joinDialogClose")
   };
@@ -607,7 +607,7 @@
   }
 
   function bindJoinEvents() {
-    elements.joinButton.addEventListener("click", openJoinDialog);
+    elements.joinInfoButton.addEventListener("click", openJoinDialog);
     elements.joinDialogClose.addEventListener("click", closeJoinDialog);
 
     elements.joinDialog.addEventListener("click", (event) => {
