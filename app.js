@@ -64,14 +64,13 @@
     initSplash();
     bindDialogEvents();
     bindStyleFilter();
-    bindStyleRail();
+    bindStyleFollow();
     elements.retryButton.addEventListener("click", loadArtists);
     loadArtists();
   }
 
   function bindStyleFilter() {
     elements.styleAllButton.addEventListener("click", () => {
-      smoothScrollStyleRail(0);
       resetFilters();
     });
   }
@@ -245,7 +244,6 @@
       button.setAttribute("aria-pressed", String(role === state.activeRole));
       button.addEventListener("click", () => {
         if (role === ALL_ROLES) {
-          smoothScrollStyleRail(0);
           resetFilters();
           return;
         }
@@ -301,7 +299,6 @@
 
         state.activeStyle = style;
         syncStyleFilter();
-        centerStyleChip(button);
         renderCards({ animate: true });
       });
       elements.styleTrack.append(button);
@@ -332,32 +329,15 @@
   }
 
   function syncStyleFilter() {
-    elements.styleAllButton.setAttribute("aria-pressed", String(state.activeStyle === ALL_STYLES));
+    const allActive = state.activeStyle === ALL_STYLES;
+    elements.styleAllButton.classList.toggle("active", allActive);
+    elements.styleAllButton.setAttribute("aria-pressed", String(allActive));
+
     elements.styleTrack.querySelectorAll(".style-chip").forEach((button) => {
-      button.setAttribute("aria-pressed", String(button.dataset.style === state.activeStyle));
+      const isActive = button.dataset.style === state.activeStyle;
+      button.classList.toggle("active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
     });
-  }
-
-  function centerStyleChip(button) {
-    const viewport = elements.styleViewport;
-    const viewportRect = viewport.getBoundingClientRect();
-    const buttonRect = button.getBoundingClientRect();
-    const target = viewport.scrollLeft + buttonRect.left - viewportRect.left -
-      (viewport.clientWidth - buttonRect.width) / 2;
-
-    smoothScrollStyleRail(Math.max(0, target));
-  }
-
-  function smoothScrollStyleRail(left) {
-    const viewport = elements.styleViewport;
-    const max = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-    const target = Math.min(max, Math.max(0, left));
-
-    if (typeof viewport.scrollTo === "function") {
-      viewport.scrollTo({ left: target, behavior: "smooth" });
-    } else {
-      viewport.scrollLeft = target;
-    }
   }
 
   function getVisibleArtists() {
@@ -439,168 +419,69 @@
       "「" + labels.join(" · ") + "」暂时没有匹配的创作者，试试其他分类或点击「全部」。";
   }
 
-  function bindStyleRail() {
+  function bindStyleFollow() {
     const viewport = elements.styleViewport;
-    if (!viewport) {
+    const track = elements.styleTrack;
+    if (!viewport || !track) {
       return;
     }
 
-    let pointerActive = false;
-    let pointerId = null;
-    let startX = 0;
-    let startScroll = 0;
-    let didDrag = false;
-    let suppressClickUntil = 0;
-    let wheelTarget = null;
-    let wheelFrame = 0;
-    let dragTarget = null;
-    let dragFrame = 0;
+    let target = null;
+    let frame = 0;
 
-    const cancelWheel = () => {
-      wheelTarget = null;
-      if (wheelFrame) {
-        window.cancelAnimationFrame(wheelFrame);
-        wheelFrame = 0;
+    const stopFollow = () => {
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
       }
+      target = null;
     };
 
-    const cancelDragFrame = () => {
-      if (dragFrame) {
-        window.cancelAnimationFrame(dragFrame);
-        dragFrame = 0;
-      }
-    };
-
-    const commitDrag = () => {
-      dragFrame = 0;
-      if (dragTarget === null) {
-        return;
-      }
-      viewport.scrollLeft = dragTarget;
-      dragTarget = null;
-    };
-
-    const animateWheel = () => {
-      wheelFrame = 0;
-      if (wheelTarget === null) {
+    const step = () => {
+      frame = 0;
+      if (target === null) {
         return;
       }
 
-      const diff = wheelTarget - viewport.scrollLeft;
+      const max = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+      const nextTarget = Math.min(max, Math.max(0, target));
+      const current = viewport.scrollLeft;
+      const diff = nextTarget - current;
+
       if (Math.abs(diff) < 0.5) {
-        viewport.scrollLeft = wheelTarget;
-        wheelTarget = null;
+        viewport.scrollLeft = nextTarget;
+        target = null;
         return;
       }
 
-      viewport.scrollLeft += diff * 0.26;
-      wheelFrame = window.requestAnimationFrame(animateWheel);
+      viewport.scrollLeft = current + diff * 0.24;
+      frame = window.requestAnimationFrame(step);
     };
 
-    viewport.addEventListener("pointerdown", (event) => {
-      if (event.pointerType !== "mouse" || event.button !== 0) {
-        return;
-      }
-
-      cancelWheel();
-      cancelDragFrame();
-      pointerActive = true;
-      pointerId = event.pointerId;
-      startX = event.clientX;
-      startScroll = viewport.scrollLeft;
-      didDrag = false;
-      dragTarget = null;
-    });
-
-    viewport.addEventListener("pointermove", (event) => {
-      if (!pointerActive || event.pointerId !== pointerId) {
-        return;
-      }
-
-      const delta = event.clientX - startX;
-      if (!didDrag && Math.abs(delta) > 5) {
-        didDrag = true;
-        viewport.classList.add("is-dragging");
-        try {
-          viewport.setPointerCapture(pointerId);
-        } catch (error) {
-          // Pointer capture can be unavailable on older browsers.
-        }
-      }
-
-      if (!didDrag) {
-        return;
-      }
-
-      event.preventDefault();
-      const max = viewport.scrollWidth - viewport.clientWidth;
-      dragTarget = Math.min(max, Math.max(0, startScroll - delta));
-      if (!dragFrame) {
-        dragFrame = window.requestAnimationFrame(commitDrag);
-      }
-    });
-
-    const finishDrag = (event) => {
-      if (!pointerActive || event.pointerId !== pointerId) {
-        return;
-      }
-
-      pointerActive = false;
-      viewport.classList.remove("is-dragging");
-      cancelDragFrame();
-      if (dragTarget !== null) {
-        viewport.scrollLeft = dragTarget;
-        dragTarget = null;
-      }
-      if (viewport.hasPointerCapture(pointerId)) {
-        viewport.releasePointerCapture(pointerId);
-      }
-      pointerId = null;
-
-      if (didDrag) {
-        suppressClickUntil = performance.now() + 260;
-      }
-      didDrag = false;
-    };
-
-    viewport.addEventListener("pointerup", finishDrag);
-    viewport.addEventListener("pointercancel", finishDrag);
-    window.addEventListener("pointerup", finishDrag);
-
-    viewport.addEventListener("click", (event) => {
-      if (performance.now() >= suppressClickUntil) {
-        return;
-      }
-      event.preventDefault();
-      event.stopPropagation();
-    }, true);
-
-    elements.styleFilter.addEventListener("wheel", (event) => {
-      if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
-        return;
-      }
-
-      const max = viewport.scrollWidth - viewport.clientWidth;
+    // #styleTrack is the wide content; the visible width and scroll position
+    // belong to #styleViewport, so the ratio uses the viewport's box.
+    track.addEventListener("mousemove", (event) => {
+      const max = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
       if (max <= 0) {
         return;
       }
 
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientWidth : 1;
-      const delta = event.deltaY * unit;
-      const atStart = viewport.scrollLeft <= 0 && delta < 0;
-      const atEnd = viewport.scrollLeft >= max - 1 && delta > 0;
-
-      if (!delta || atStart || atEnd) {
+      const rect = viewport.getBoundingClientRect();
+      if (rect.width <= 0) {
         return;
       }
 
-      event.preventDefault();
-      const base = wheelTarget === null ? viewport.scrollLeft : wheelTarget;
-      wheelTarget = Math.min(max, Math.max(0, base + delta));
-      if (!wheelFrame) {
-        wheelFrame = window.requestAnimationFrame(animateWheel);
+      const mouseX = Math.min(rect.width, Math.max(0, event.clientX - rect.left));
+      const ratio = mouseX / rect.width;
+      target = ratio * max;
+
+      if (!frame) {
+        frame = window.requestAnimationFrame(step);
       }
-    }, { passive: false });
+    });
+
+    track.addEventListener("mouseleave", stopFollow);
+    window.addEventListener("blur", stopFollow);
   }
 
   function createCard(artist, originalIndex, visibleIndex) {
