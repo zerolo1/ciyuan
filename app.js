@@ -113,13 +113,14 @@
       splash.remove();
     };
 
+    const fallback = window.setTimeout(dismiss, 3600);
+
     splash.addEventListener("animationend", (event) => {
       if (event.animationName === "splashExit") {
+        window.clearTimeout(fallback);
         dismiss();
       }
     });
-
-    window.setTimeout(dismiss, 2600);
   }
 
   async function loadArtists() {
