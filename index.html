@@ -52,62 +52,17 @@
         </div>
       </section>
 
-      <section class="marquee" aria-label="精选作品占位展示">
-        <div class="marquee__viewport">
-          <div class="marquee__track">
-            <div class="marquee__group">
-              <span class="marquee__item">
-                <span class="marquee__thumb marquee__thumb--rose" aria-hidden="true">✦</span>
-                <span class="marquee__caption"><strong>甜妹妆造</strong><small>Sweet makeup</small></span>
-              </span>
-              <span class="marquee__item">
-                <span class="marquee__thumb marquee__thumb--lilac" aria-hidden="true">✦</span>
-                <span class="marquee__caption"><strong>古风造型</strong><small>Classic styling</small></span>
-              </span>
-              <span class="marquee__item">
-                <span class="marquee__thumb marquee__thumb--peach" aria-hidden="true">✦</span>
-                <span class="marquee__caption"><strong>舞台摄影</strong><small>Stage photo</small></span>
-              </span>
-              <span class="marquee__item">
-                <span class="marquee__thumb marquee__thumb--cream" aria-hidden="true">✦</span>
-                <span class="marquee__caption"><strong>道具制作</strong><small>Prop making</small></span>
-              </span>
-              <span class="marquee__item">
-                <span class="marquee__thumb marquee__thumb--mist" aria-hidden="true">✦</span>
-                <span class="marquee__caption"><strong>少年感</strong><small>Boyish</small></span>
-              </span>
-              <span class="marquee__item">
-                <span class="marquee__thumb marquee__thumb--blush" aria-hidden="true">✦</span>
-                <span class="marquee__caption"><strong>仿妆企划</strong><small>Cosplay</small></span>
-              </span>
-            </div>
-            <div class="marquee__group" aria-hidden="true">
-              <span class="marquee__item">
-                <span class="marquee__thumb marquee__thumb--rose" aria-hidden="true">✦</span>
-                <span class="marquee__caption"><strong>甜妹妆造</strong><small>Sweet makeup</small></span>
-              </span>
-              <span class="marquee__item">
-                <span class="marquee__thumb marquee__thumb--lilac" aria-hidden="true">✦</span>
-                <span class="marquee__caption"><strong>古风造型</strong><small>Classic styling</small></span>
-              </span>
-              <span class="marquee__item">
-                <span class="marquee__thumb marquee__thumb--peach" aria-hidden="true">✦</span>
-                <span class="marquee__caption"><strong>舞台摄影</strong><small>Stage photo</small></span>
-              </span>
-              <span class="marquee__item">
-                <span class="marquee__thumb marquee__thumb--cream" aria-hidden="true">✦</span>
-                <span class="marquee__caption"><strong>道具制作</strong><small>Prop making</small></span>
-              </span>
-              <span class="marquee__item">
-                <span class="marquee__thumb marquee__thumb--mist" aria-hidden="true">✦</span>
-                <span class="marquee__caption"><strong>少年感</strong><small>Boyish</small></span>
-              </span>
-              <span class="marquee__item">
-                <span class="marquee__thumb marquee__thumb--blush" aria-hidden="true">✦</span>
-                <span class="marquee__caption"><strong>仿妆企划</strong><small>Cosplay</small></span>
-              </span>
-            </div>
-          </div>
+      <section class="style-filter" id="styleFilter" aria-label="按风格筛选" hidden>
+        <div class="style-filter__all">
+          <button class="style-chip style-chip--all" id="styleAllButton" type="button" aria-pressed="true">
+            <span class="style-chip__circle" aria-hidden="true">
+              <span class="style-chip__mark style-chip__mark--all">ALL</span>
+            </span>
+            <span class="style-chip__label">全部</span>
+          </button>
+        </div>
+        <div class="style-filter__viewport" id="styleViewport">
+          <div class="style-filter__track" id="styleTrack"></div>
         </div>
       </section>
 

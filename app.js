@@ -3,6 +3,7 @@
 
   const DATA_URL = "./data.json";
   const ALL_ROLES = "全部";
+  const ALL_STYLES = "全部";
   const FILTER_CATEGORIES = [ALL_ROLES, "妆娘", "毛娘", "摄影", "道具"];
 
   const PALETTES = [
@@ -41,23 +42,52 @@
     dialogNote: document.getElementById("dialogNote"),
     copyButton: document.getElementById("copyButton"),
     profileLink: document.getElementById("profileLink"),
-    copyFeedback: document.getElementById("copyFeedback")
+    copyFeedback: document.getElementById("copyFeedback"),
+    styleFilter: document.getElementById("styleFilter"),
+    styleViewport: document.getElementById("styleViewport"),
+    styleTrack: document.getElementById("styleTrack"),
+    styleAllButton: document.getElementById("styleAllButton")
   };
 
   const state = {
     artists: [],
     activeRole: ALL_ROLES,
+    activeStyle: ALL_STYLES,
     currentArtist: null,
     copyResetTimer: 0
   };
+
+  let renderToken = 0;
+  let renderTimer = 0;
 
   init();
 
   function init() {
     initSplash();
     bindDialogEvents();
+    bindStyleFilter();
+    bindStyleRail();
     elements.retryButton.addEventListener("click", loadArtists);
     loadArtists();
+  }
+
+  function bindStyleFilter() {
+    elements.styleAllButton.addEventListener("click", () => {
+      const isGlobalReset = state.activeStyle === ALL_STYLES && state.activeRole === ALL_ROLES;
+      smoothScrollStyleRail(0);
+
+      if (isGlobalReset) {
+        return;
+      }
+
+      state.activeStyle = ALL_STYLES;
+      state.activeRole = ALL_ROLES;
+      syncStyleFilter();
+      elements.filters.querySelectorAll(".filter-button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.role === ALL_ROLES));
+      });
+      renderCards({ animate: true });
+    });
   }
 
   function initSplash() {
@@ -114,6 +144,7 @@
       state.artists = artists;
       updatePageMeta(data.meta && typeof data.meta === "object" ? data.meta : {});
       buildFilters();
+      buildStyleFilter();
       renderCards();
       finishLoading();
     } catch (error) {
@@ -140,7 +171,7 @@
       image: toText(artist.image),
       location: toText(artist.location),
       status: toText(artist.status),
-      styles: normalizeStyles(artist.styles),
+      styles: normalizeStyles(artist.style !== undefined ? artist.style : artist.styles),
       price: toText(artist.price),
       priceNote: toText(artist.priceNote),
       contact: normalizeContact(artist.contact)
@@ -231,27 +262,154 @@
         elements.filters.querySelectorAll(".filter-button").forEach((item) => {
           item.setAttribute("aria-pressed", String(item.dataset.role === role));
         });
-        renderCards();
+        renderCards({ animate: true });
       });
       elements.filters.append(button);
     });
   }
 
-  function getVisibleArtists() {
-    if (state.activeRole === ALL_ROLES) {
-      return state.artists;
+  function buildStyleFilter() {
+    const styles = collectStyles(state.artists);
+
+    if (!styles.includes(state.activeStyle)) {
+      state.activeStyle = ALL_STYLES;
     }
-    return state.artists.filter((artist) => getRoleTokens(artist.role).includes(state.activeRole));
+
+    elements.styleTrack.replaceChildren();
+
+    styles.forEach((style, index) => {
+      const palette = PALETTES[index % PALETTES.length];
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "style-chip style-chip--" + palette.key;
+      button.dataset.style = style;
+      button.setAttribute("aria-pressed", String(style === state.activeStyle));
+      button.setAttribute("aria-label", "按风格筛选：" + style);
+
+      const circle = document.createElement("span");
+      circle.className = "style-chip__circle";
+      circle.setAttribute("aria-hidden", "true");
+
+      const mark = document.createElement("span");
+      mark.className = "style-chip__mark";
+      mark.textContent = getStyleMark(style);
+      circle.append(mark);
+
+      const label = document.createElement("span");
+      label.className = "style-chip__label";
+      label.textContent = style;
+
+      button.append(circle, label);
+      button.addEventListener("click", () => {
+        if (state.activeStyle === style) {
+          return;
+        }
+
+        state.activeStyle = style;
+        syncStyleFilter();
+        centerStyleChip(button);
+        renderCards({ animate: true });
+      });
+      elements.styleTrack.append(button);
+    });
+
+    elements.styleFilter.hidden = styles.length === 0;
+    syncStyleFilter();
   }
 
-  function renderCards() {
+  function collectStyles(artists) {
+    const styles = [];
+    artists.forEach((artist) => {
+      artist.styles.forEach((style) => {
+        if (!styles.includes(style)) {
+          styles.push(style);
+        }
+      });
+    });
+    return styles;
+  }
+
+  function getStyleMark(style) {
+    const latin = style.match(/^[A-Za-z]+/);
+    if (latin) {
+      return latin[0].slice(0, 2).toUpperCase();
+    }
+    return Array.from(style)[0] || "·";
+  }
+
+  function syncStyleFilter() {
+    elements.styleAllButton.setAttribute("aria-pressed", String(state.activeStyle === ALL_STYLES));
+    elements.styleTrack.querySelectorAll(".style-chip").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.style === state.activeStyle));
+    });
+  }
+
+  function centerStyleChip(button) {
+    const viewport = elements.styleViewport;
+    const viewportRect = viewport.getBoundingClientRect();
+    const buttonRect = button.getBoundingClientRect();
+    const target = viewport.scrollLeft + buttonRect.left - viewportRect.left -
+      (viewport.clientWidth - buttonRect.width) / 2;
+
+    smoothScrollStyleRail(Math.max(0, target));
+  }
+
+  function smoothScrollStyleRail(left) {
+    const viewport = elements.styleViewport;
+    const max = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+    const target = Math.min(max, Math.max(0, left));
+
+    if (typeof viewport.scrollTo === "function") {
+      viewport.scrollTo({ left: target, behavior: "smooth" });
+    } else {
+      viewport.scrollLeft = target;
+    }
+  }
+
+  function getVisibleArtists() {
+    const roleFiltered = state.activeRole === ALL_ROLES
+      ? state.artists
+      : state.artists.filter((artist) => getRoleTokens(artist.role).includes(state.activeRole));
+
+    if (state.activeStyle === ALL_STYLES) {
+      return roleFiltered;
+    }
+
+    return roleFiltered.filter((artist) => artist.styles.includes(state.activeStyle));
+  }
+
+  function renderCards(options = {}) {
+    const animate = options.animate === true;
+    const token = ++renderToken;
+
+    if (animate && elements.cardGrid.querySelector(".artist-card")) {
+      elements.cardGrid.classList.add("is-filtering");
+      window.clearTimeout(renderTimer);
+      renderTimer = window.setTimeout(() => {
+        if (token !== renderToken) {
+          return;
+        }
+        paintCards();
+        window.requestAnimationFrame(() => {
+          elements.cardGrid.classList.remove("is-filtering");
+        });
+      }, 170);
+      return;
+    }
+
+    paintCards();
+  }
+
+  function paintCards() {
     const visibleArtists = getVisibleArtists();
     elements.cardGrid.replaceChildren();
     elements.cardGrid.dataset.count = String(visibleArtists.length);
 
     visibleArtists.forEach((artist, visibleIndex) => {
       const originalIndex = state.artists.indexOf(artist);
-      elements.cardGrid.append(createCard(artist, originalIndex, visibleIndex));
+      const card = createCard(artist, originalIndex, visibleIndex);
+      card.style.setProperty("--card-delay", Math.min(visibleIndex, 6) * 32 + "ms");
+      elements.cardGrid.append(card);
     });
 
     const isEmpty = visibleArtists.length === 0;
@@ -260,19 +418,163 @@
     }
     elements.emptyState.hidden = !isEmpty;
     elements.cardGrid.hidden = isEmpty;
+    elements.cardGrid.classList.remove("is-filtering");
     elements.cardGrid.setAttribute("aria-busy", "false");
   }
 
   function updateEmptyState() {
     elements.emptyTitle.textContent = "暂无数据";
+    const labels = [];
 
-    if (state.activeRole === ALL_ROLES) {
+    if (state.activeRole !== ALL_ROLES) {
+      labels.push(state.activeRole);
+    }
+    if (state.activeStyle !== ALL_STYLES) {
+      labels.push(state.activeStyle);
+    }
+
+    if (labels.length === 0) {
       elements.emptyMessage.textContent = "图鉴正在筹备中，欢迎点击「免费入驻」成为第一位入驻者。";
       return;
     }
 
     elements.emptyMessage.textContent =
-      "「" + state.activeRole + "」分类还在招募中，欢迎点击「免费入驻」自荐或推荐身边的老师。";
+      "「" + labels.join(" · ") + "」暂时没有匹配的创作者，试试其他分类或点击「全部」。";
+  }
+
+  function bindStyleRail() {
+    const viewport = elements.styleViewport;
+    if (!viewport) {
+      return;
+    }
+
+    let pointerActive = false;
+    let pointerId = null;
+    let startX = 0;
+    let startScroll = 0;
+    let didDrag = false;
+    let suppressClickUntil = 0;
+    let wheelTarget = null;
+    let wheelFrame = 0;
+
+    const cancelWheel = () => {
+      wheelTarget = null;
+      if (wheelFrame) {
+        window.cancelAnimationFrame(wheelFrame);
+        wheelFrame = 0;
+      }
+    };
+
+    const animateWheel = () => {
+      wheelFrame = 0;
+      if (wheelTarget === null) {
+        return;
+      }
+
+      const diff = wheelTarget - viewport.scrollLeft;
+      if (Math.abs(diff) < 0.5) {
+        viewport.scrollLeft = wheelTarget;
+        wheelTarget = null;
+        return;
+      }
+
+      viewport.scrollLeft += diff * 0.26;
+      wheelFrame = window.requestAnimationFrame(animateWheel);
+    };
+
+    viewport.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "mouse" || event.button !== 0) {
+        return;
+      }
+
+      cancelWheel();
+      pointerActive = true;
+      pointerId = event.pointerId;
+      startX = event.clientX;
+      startScroll = viewport.scrollLeft;
+      didDrag = false;
+    });
+
+    viewport.addEventListener("pointermove", (event) => {
+      if (!pointerActive || event.pointerId !== pointerId) {
+        return;
+      }
+
+      const delta = event.clientX - startX;
+      if (!didDrag && Math.abs(delta) > 5) {
+        didDrag = true;
+        viewport.classList.add("is-dragging");
+        try {
+          viewport.setPointerCapture(pointerId);
+        } catch (error) {
+          // Pointer capture can be unavailable on older browsers.
+        }
+      }
+
+      if (!didDrag) {
+        return;
+      }
+
+      event.preventDefault();
+      viewport.scrollLeft = startScroll - delta;
+    });
+
+    const finishDrag = (event) => {
+      if (!pointerActive || event.pointerId !== pointerId) {
+        return;
+      }
+
+      pointerActive = false;
+      viewport.classList.remove("is-dragging");
+      if (viewport.hasPointerCapture(pointerId)) {
+        viewport.releasePointerCapture(pointerId);
+      }
+      pointerId = null;
+
+      if (didDrag) {
+        suppressClickUntil = performance.now() + 260;
+      }
+      didDrag = false;
+    };
+
+    viewport.addEventListener("pointerup", finishDrag);
+    viewport.addEventListener("pointercancel", finishDrag);
+    window.addEventListener("pointerup", finishDrag);
+
+    viewport.addEventListener("click", (event) => {
+      if (performance.now() >= suppressClickUntil) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+
+    viewport.addEventListener("wheel", (event) => {
+      if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+        return;
+      }
+
+      const max = viewport.scrollWidth - viewport.clientWidth;
+      if (max <= 0) {
+        return;
+      }
+
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientWidth : 1;
+      const delta = event.deltaY * unit;
+      const atStart = viewport.scrollLeft <= 0 && delta < 0;
+      const atEnd = viewport.scrollLeft >= max - 1 && delta > 0;
+
+      if (!delta || atStart || atEnd) {
+        return;
+      }
+
+      event.preventDefault();
+      const base = wheelTarget === null ? viewport.scrollLeft : wheelTarget;
+      wheelTarget = Math.min(max, Math.max(0, base + delta));
+      if (!wheelFrame) {
+        wheelFrame = window.requestAnimationFrame(animateWheel);
+      }
+    }, { passive: false });
   }
 
   function createCard(artist, originalIndex, visibleIndex) {
@@ -441,6 +743,7 @@
     elements.loadState.hidden = false;
     elements.errorState.hidden = true;
     elements.emptyState.hidden = true;
+    elements.styleFilter.hidden = true;
     elements.cardGrid.setAttribute("aria-busy", "true");
 
     if (elements.filters.children.length > 0) {
@@ -461,6 +764,7 @@
     elements.loadState.hidden = true;
     elements.errorState.hidden = false;
     elements.emptyState.hidden = true;
+    elements.styleFilter.hidden = true;
     elements.cardGrid.setAttribute("aria-busy", "false");
     elements.cardGrid.replaceChildren();
     elements.filters.replaceChildren();

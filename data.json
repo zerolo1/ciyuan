@@ -11,7 +11,7 @@
       "image": "https://picsum.photos/id/64/1200/800",
       "location": "城西区",
       "status": "可约",
-      "styles": ["甜妹", "JK", "日系"],
+      "style": ["甜妹", "JK", "日系", "少年感", "洛丽塔", "伪素颜"],
       "price": "¥80 起",
       "priceNote": "基础妆面 · 不含假发",
       "contact": {
@@ -29,7 +29,7 @@
       "image": "https://picsum.photos/id/1027/1200/800",
       "location": "城中区",
       "status": "可约",
-      "styles": ["古风", "万用毛", "造型定制"],
+      "style": ["古风", "万用毛", "造型定制", "公主切", "双马尾", "少年感"],
       "price": "¥120 起",
       "priceNote": "基础造型 · 不含假发购买",
       "contact": {
@@ -47,7 +47,7 @@
       "image": "https://picsum.photos/id/65/1200/800",
       "location": "海湖新区",
       "status": "排单中",
-      "styles": ["Cos", "仿妆", "舞台妆"],
+      "style": ["Cos", "仿妆", "舞台妆", "甜妹", "古风", "兽耳"],
       "price": "¥160 起",
       "priceNote": "可妆造一体打包",
       "contact": {
