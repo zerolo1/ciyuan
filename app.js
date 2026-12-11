@@ -30,8 +30,6 @@
     emptyTitle: document.getElementById("emptyTitle"),
     emptyMessage: document.getElementById("emptyMessage"),
     retryButton: document.getElementById("retryButton"),
-    artistCount: document.getElementById("artistCount"),
-    updateDate: document.getElementById("updateDate"),
     contactDialog: document.getElementById("contactDialog"),
     dialogClose: document.getElementById("dialogClose"),
     dialogAvatar: document.getElementById("dialogAvatar"),
@@ -150,7 +148,6 @@
       }
 
       state.artists = artists;
-      updatePageMeta(data.meta && typeof data.meta === "object" ? data.meta : {});
       buildFilters();
       buildStyleFilter();
       renderCards();
@@ -229,22 +226,6 @@
       .split(/\s*[\/·、,，|]\s*/)
       .map((token) => token.trim())
       .filter(Boolean);
-  }
-
-  function updatePageMeta(meta) {
-    const count = state.artists.length;
-    elements.artistCount.textContent = String(count).padStart(2, "0");
-
-    const updatedAt = toText(meta.updatedAt);
-    elements.updateDate.textContent = updatedAt || "刚刚";
-    if (updatedAt) {
-      const dateValue = /^\d{4}[./-]\d{1,2}[./-]\d{1,2}$/.test(updatedAt)
-        ? updatedAt.replace(/[./]/g, "-")
-        : updatedAt;
-      elements.updateDate.setAttribute("datetime", dateValue);
-    } else {
-      elements.updateDate.removeAttribute("datetime");
-    }
   }
 
   function buildFilters() {
@@ -815,8 +796,6 @@
     elements.filters.replaceChildren();
     elements.filters.hidden = true;
     state.artists = [];
-    elements.artistCount.textContent = "—";
-    elements.updateDate.textContent = "—";
     elements.retryButton.disabled = false;
     elements.retryButton.textContent = "再试一次";
     elements.errorMessage.textContent = getErrorMessage(error);

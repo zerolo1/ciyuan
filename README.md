@@ -96,7 +96,7 @@ npx serve -l 8000
 - `contact.note`：联系时的小提示，可留空。
 - `contact.url`：可选。填入完整的 `https://` 链接后，弹窗里会出现「打开 Ta 的主页」按钮；不填则只显示复制按钮。
 
-新增条目后，记得同时更新 `meta.updatedAt`。
+新增条目后保存 `data.json`，刷新页面即可看到更新。
 
 ## 发布
 
