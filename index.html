@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#FDFBF7">
-  <meta name="description" content="次元指南：收录漫展妆娘、毛娘、摄影与道具创作者，持续更新中。">
-  <title>次元指南（持续更新中）</title>
+  <meta name="description" content="次元指南：收录漫展妆娘、毛娘、摄影与道具创作者。">
+  <title>次元指南</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -13,6 +13,10 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="splash" id="splash" aria-hidden="true">
+    <span class="splash__word">次元指南</span>
+  </div>
+
   <a class="skip-link" href="#gallery">跳到本期图鉴</a>
 
   <div class="page" id="top">
@@ -32,10 +36,6 @@
             Local Creator Directory
           </p>
           <h1 class="hero__title" id="pageTitle">次元指南</h1>
-          <p class="hero__status">
-            <span class="status-dot" aria-hidden="true"></span>
-            持续更新中
-          </p>
         </div>
 
         <div class="hero__aside">
@@ -49,11 +49,64 @@
             </p>
             <p class="hero__updated">更新于 <time id="updateDate">—</time></p>
           </div>
+        </div>
+      </section>
 
-          <div class="demo-notice" id="demoNotice" hidden>
-            <span class="demo-notice__dot" aria-hidden="true"></span>
-            <span>本图鉴处于内测招募中，欢迎各位老师入驻。</span>
-            <button class="demo-notice__link" id="joinInfoButton" type="button" aria-haspopup="dialog" aria-controls="joinDialog">了解入驻</button>
+      <section class="marquee" aria-label="精选作品占位展示">
+        <div class="marquee__viewport">
+          <div class="marquee__track">
+            <div class="marquee__group">
+              <span class="marquee__item">
+                <span class="marquee__thumb marquee__thumb--rose" aria-hidden="true">✦</span>
+                <span class="marquee__caption"><strong>甜妹妆造</strong><small>Sweet makeup</small></span>
+              </span>
+              <span class="marquee__item">
+                <span class="marquee__thumb marquee__thumb--lilac" aria-hidden="true">✦</span>
+                <span class="marquee__caption"><strong>古风造型</strong><small>Classic styling</small></span>
+              </span>
+              <span class="marquee__item">
+                <span class="marquee__thumb marquee__thumb--peach" aria-hidden="true">✦</span>
+                <span class="marquee__caption"><strong>舞台摄影</strong><small>Stage photo</small></span>
+              </span>
+              <span class="marquee__item">
+                <span class="marquee__thumb marquee__thumb--cream" aria-hidden="true">✦</span>
+                <span class="marquee__caption"><strong>道具制作</strong><small>Prop making</small></span>
+              </span>
+              <span class="marquee__item">
+                <span class="marquee__thumb marquee__thumb--mist" aria-hidden="true">✦</span>
+                <span class="marquee__caption"><strong>少年感</strong><small>Boyish</small></span>
+              </span>
+              <span class="marquee__item">
+                <span class="marquee__thumb marquee__thumb--blush" aria-hidden="true">✦</span>
+                <span class="marquee__caption"><strong>仿妆企划</strong><small>Cosplay</small></span>
+              </span>
+            </div>
+            <div class="marquee__group" aria-hidden="true">
+              <span class="marquee__item">
+                <span class="marquee__thumb marquee__thumb--rose" aria-hidden="true">✦</span>
+                <span class="marquee__caption"><strong>甜妹妆造</strong><small>Sweet makeup</small></span>
+              </span>
+              <span class="marquee__item">
+                <span class="marquee__thumb marquee__thumb--lilac" aria-hidden="true">✦</span>
+                <span class="marquee__caption"><strong>古风造型</strong><small>Classic styling</small></span>
+              </span>
+              <span class="marquee__item">
+                <span class="marquee__thumb marquee__thumb--peach" aria-hidden="true">✦</span>
+                <span class="marquee__caption"><strong>舞台摄影</strong><small>Stage photo</small></span>
+              </span>
+              <span class="marquee__item">
+                <span class="marquee__thumb marquee__thumb--cream" aria-hidden="true">✦</span>
+                <span class="marquee__caption"><strong>道具制作</strong><small>Prop making</small></span>
+              </span>
+              <span class="marquee__item">
+                <span class="marquee__thumb marquee__thumb--mist" aria-hidden="true">✦</span>
+                <span class="marquee__caption"><strong>少年感</strong><small>Boyish</small></span>
+              </span>
+              <span class="marquee__item">
+                <span class="marquee__thumb marquee__thumb--blush" aria-hidden="true">✦</span>
+                <span class="marquee__caption"><strong>仿妆企划</strong><small>Cosplay</small></span>
+              </span>
+            </div>
           </div>
         </div>
       </section>
@@ -136,36 +189,6 @@
 
       <p class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
       <p class="modal-tip">复制账号后，移步对应平台联系。请通过正规平台交易，保护个人隐私。</p>
-    </div>
-  </dialog>
-
-  <dialog class="modal" id="joinDialog" aria-labelledby="joinTitle" aria-describedby="joinCopy">
-    <div class="dialog-card">
-      <button class="modal-close" id="joinDialogClose" type="button" aria-label="关闭入驻提示">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-        </svg>
-      </button>
-
-      <p class="modal-kicker">Free Entry</p>
-      <h2 class="modal-title" id="joinTitle">免费入驻</h2>
-      <p class="modal-subtitle">把你的手艺，介绍给更多同好。</p>
-
-      <div class="contact-panel join-panel">
-        <span class="platform-pill">内测招募</span>
-        <p class="join-copy" id="joinCopy">目前为人工免费收录阶段，请联系图鉴主理人（附上你的微信号或二维码）提交资料，或直接点击下方链接填写表单。</p>
-      </div>
-
-      <div class="dialog-actions">
-        <a class="copy-button join-form-button" id="joinFormLink" href="join.html" target="_blank" rel="noopener noreferrer">
-          <span>填写入驻申请表</span>
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </a>
-      </div>
-
-      <p class="modal-tip">无需登录腾讯文档 · 资料仅用于入驻审核</p>
     </div>
   </dialog>
 

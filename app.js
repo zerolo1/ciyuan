@@ -31,7 +31,6 @@
     retryButton: document.getElementById("retryButton"),
     artistCount: document.getElementById("artistCount"),
     updateDate: document.getElementById("updateDate"),
-    demoNotice: document.getElementById("demoNotice"),
     contactDialog: document.getElementById("contactDialog"),
     dialogClose: document.getElementById("dialogClose"),
     dialogAvatar: document.getElementById("dialogAvatar"),
@@ -42,10 +41,7 @@
     dialogNote: document.getElementById("dialogNote"),
     copyButton: document.getElementById("copyButton"),
     profileLink: document.getElementById("profileLink"),
-    copyFeedback: document.getElementById("copyFeedback"),
-    joinInfoButton: document.getElementById("joinInfoButton"),
-    joinDialog: document.getElementById("joinDialog"),
-    joinDialogClose: document.getElementById("joinDialogClose")
+    copyFeedback: document.getElementById("copyFeedback")
   };
 
   const state = {
@@ -58,10 +54,42 @@
   init();
 
   function init() {
+    initSplash();
     bindDialogEvents();
-    bindJoinEvents();
     elements.retryButton.addEventListener("click", loadArtists);
     loadArtists();
+  }
+
+  function initSplash() {
+    const splash = document.getElementById("splash");
+    if (!splash) {
+      return;
+    }
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      splash.remove();
+      return;
+    }
+
+    document.body.classList.add("is-splashing");
+    let dismissed = false;
+
+    const dismiss = () => {
+      if (dismissed) {
+        return;
+      }
+      dismissed = true;
+      document.body.classList.remove("is-splashing");
+      splash.remove();
+    };
+
+    splash.addEventListener("animationend", (event) => {
+      if (event.animationName === "splashExit") {
+        dismiss();
+      }
+    });
+
+    window.setTimeout(dismiss, 2600);
   }
 
   async function loadArtists() {
@@ -109,6 +137,7 @@
       name,
       role: getRoleLabel(artist.role),
       avatar: toText(artist.avatar),
+      image: toText(artist.image),
       location: toText(artist.location),
       status: toText(artist.status),
       styles: normalizeStyles(artist.styles),
@@ -177,8 +206,6 @@
     } else {
       elements.updateDate.removeAttribute("datetime");
     }
-
-    elements.demoNotice.hidden = meta.demo !== true;
   }
 
   function buildFilters() {
@@ -240,7 +267,7 @@
     elements.emptyTitle.textContent = "暂无数据";
 
     if (state.activeRole === ALL_ROLES) {
-      elements.emptyMessage.textContent = "图鉴正在筹备中，欢迎点击「✨ 免费入驻」成为第一位入驻者。";
+      elements.emptyMessage.textContent = "图鉴正在筹备中，欢迎点击「免费入驻」成为第一位入驻者。";
       return;
     }
 
@@ -252,19 +279,40 @@
     const palette = getPalette(artist.name);
     const card = document.createElement("article");
     card.className = "artist-card";
-    card.style.setProperty("--delay", Math.min(visibleIndex, 7) * 55 + "ms");
-    card.style.setProperty("--glow", palette.glow);
 
     const headingId = "artist-name-" + originalIndex;
     card.setAttribute("aria-labelledby", headingId);
 
+    const media = document.createElement("div");
+    media.className = "artist-media artist-media--" + palette.key;
+
+    if (artist.image && isImageSource(artist.image)) {
+      const image = document.createElement("img");
+      image.alt = artist.name + "的作品展示占位图";
+      image.loading = visibleIndex === 0 ? "eager" : "lazy";
+      image.decoding = "async";
+      image.referrerPolicy = "no-referrer";
+      image.addEventListener("load", () => {
+        media.classList.add("has-image");
+      });
+      image.addEventListener("error", () => {
+        image.remove();
+      });
+      image.src = artist.image;
+      media.append(image);
+    }
+
+    const mediaLabel = document.createElement("span");
+    mediaLabel.className = "artist-media__label";
+    mediaLabel.setAttribute("aria-hidden", "true");
+    mediaLabel.textContent = "作品展示";
+    media.append(mediaLabel);
+
+    const body = document.createElement("div");
+    body.className = "artist-body";
+
     const head = document.createElement("div");
     head.className = "artist-head";
-
-    const avatar = document.createElement("div");
-    avatar.className = "avatar";
-    avatar.setAttribute("aria-hidden", "true");
-    fillAvatar(avatar, artist, palette);
 
     const identity = document.createElement("div");
     identity.className = "identity";
@@ -313,7 +361,7 @@
       identity.append(meta);
     }
 
-    head.append(avatar, identity);
+    head.append(identity);
 
     const cardNumber = document.createElement("span");
     cardNumber.className = "card-number";
@@ -363,7 +411,8 @@
     contactButton.addEventListener("click", () => openContact(artist, palette));
 
     footer.append(price, contactButton);
-    card.append(head, styleList, footer);
+    body.append(head, styleList, footer);
+    card.append(media, body);
 
     return card;
   }
@@ -378,28 +427,6 @@
       hash = (hash * 31 + character.codePointAt(0)) >>> 0;
     }
     return PALETTES[hash % PALETTES.length];
-  }
-
-  function fillAvatar(element, artist, palette) {
-    PALETTES.forEach((item) => element.classList.remove("avatar--" + item.key));
-    element.classList.add("avatar--" + palette.key);
-    element.replaceChildren();
-
-    const avatar = artist.avatar;
-    if (isImageSource(avatar)) {
-      const image = document.createElement("img");
-      image.src = avatar;
-      image.alt = "";
-      image.loading = "lazy";
-      image.addEventListener("error", () => {
-        image.remove();
-        element.textContent = getFallbackAvatar(artist.name);
-      });
-      element.append(image);
-      return;
-    }
-
-    element.textContent = avatar || getFallbackAvatar(artist.name);
   }
 
   function getFallbackAvatar(name) {
@@ -441,7 +468,6 @@
     state.artists = [];
     elements.artistCount.textContent = "—";
     elements.updateDate.textContent = "—";
-    elements.demoNotice.hidden = true;
     elements.retryButton.disabled = false;
     elements.retryButton.textContent = "再试一次";
     elements.errorMessage.textContent = getErrorMessage(error);
@@ -552,35 +578,8 @@
     }
   }
 
-  function openJoinDialog() {
-    const card = elements.joinDialog.querySelector(".dialog-card");
-    if (card) {
-      card.scrollTop = 0;
-    }
-
-    if (typeof elements.joinDialog.showModal === "function") {
-      if (!elements.joinDialog.open) {
-        elements.joinDialog.showModal();
-      }
-    } else {
-      elements.joinDialog.setAttribute("open", "");
-    }
-
-    syncBodyLock();
-  }
-
-  function closeJoinDialog() {
-    if (typeof elements.joinDialog.close === "function" && elements.joinDialog.open) {
-      elements.joinDialog.close();
-    } else {
-      elements.joinDialog.removeAttribute("open");
-      syncBodyLock();
-    }
-  }
-
   function syncBodyLock() {
-    const hasOpenDialog = elements.contactDialog.open || elements.joinDialog.open;
-    document.body.classList.toggle("is-locked", hasOpenDialog);
+    document.body.classList.toggle("is-locked", elements.contactDialog.open);
   }
 
   function bindDialogEvents() {
@@ -605,19 +604,6 @@
     elements.profileLink.addEventListener("click", () => {
       closeContactDialog();
     });
-  }
-
-  function bindJoinEvents() {
-    elements.joinInfoButton.addEventListener("click", openJoinDialog);
-    elements.joinDialogClose.addEventListener("click", closeJoinDialog);
-
-    elements.joinDialog.addEventListener("click", (event) => {
-      if (event.target === elements.joinDialog) {
-        closeJoinDialog();
-      }
-    });
-
-    elements.joinDialog.addEventListener("close", syncBodyLock);
   }
 
   async function copyCurrentAccount() {

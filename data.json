@@ -1,7 +1,6 @@
 {
   "meta": {
-    "updatedAt": "2026.12.10",
-    "demo": true
+    "updatedAt": "2026.12.11"
   },
   "artists": [
     {
@@ -9,6 +8,7 @@
       "name": "小桃",
       "role": "妆娘",
       "avatar": "🌸",
+      "image": "https://picsum.photos/id/64/1200/800",
       "location": "城西区",
       "status": "可约",
       "styles": ["甜妹", "JK", "日系"],
@@ -26,6 +26,7 @@
       "name": "阿紫",
       "role": "毛娘",
       "avatar": "🪄",
+      "image": "https://picsum.photos/id/1027/1200/800",
       "location": "城中区",
       "status": "可约",
       "styles": ["古风", "万用毛", "造型定制"],
@@ -43,6 +44,7 @@
       "name": "小鹿",
       "role": "妆娘 · 毛娘",
       "avatar": "🦌",
+      "image": "https://picsum.photos/id/65/1200/800",
       "location": "海湖新区",
       "status": "排单中",
       "styles": ["Cos", "仿妆", "舞台妆"],
