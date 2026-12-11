@@ -57,6 +57,7 @@
 
   let renderToken = 0;
   let renderTimer = 0;
+  let styleSwiper = null;
 
   init();
 
@@ -64,7 +65,6 @@
     initSplash();
     bindDialogEvents();
     bindStyleFilter();
-    bindStyleFollow();
     elements.retryButton.addEventListener("click", loadArtists);
     loadArtists();
   }
@@ -263,6 +263,11 @@
   function buildStyleFilter() {
     const styles = collectStyles(state.artists);
 
+    if (styleSwiper) {
+      styleSwiper.destroy(true, true);
+      styleSwiper = null;
+    }
+
     if (!styles.includes(state.activeStyle)) {
       state.activeStyle = ALL_STYLES;
     }
@@ -301,11 +306,19 @@
         syncStyleFilter();
         renderCards({ animate: true });
       });
-      elements.styleTrack.append(button);
+
+      const slide = document.createElement("div");
+      slide.className = "swiper-slide";
+      slide.append(button);
+      elements.styleTrack.append(slide);
     });
 
     elements.styleFilter.hidden = styles.length === 0;
     syncStyleFilter();
+
+    if (styles.length > 0) {
+      initStyleSwiper();
+    }
   }
 
   function collectStyles(artists) {
@@ -419,69 +432,41 @@
       "「" + labels.join(" · ") + "」暂时没有匹配的创作者，试试其他分类或点击「全部」。";
   }
 
-  function bindStyleFollow() {
-    const viewport = elements.styleViewport;
-    const track = elements.styleTrack;
-    if (!viewport || !track) {
+  function initStyleSwiper() {
+    if (typeof Swiper === "undefined") {
+      elements.styleViewport.classList.add("style-filter__viewport--fallback");
       return;
     }
 
-    let target = null;
-    let frame = 0;
-
-    const stopFollow = () => {
-      if (frame) {
-        window.cancelAnimationFrame(frame);
-        frame = 0;
-      }
-      target = null;
-    };
-
-    const step = () => {
-      frame = 0;
-      if (target === null) {
-        return;
-      }
-
-      const max = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-      const nextTarget = Math.min(max, Math.max(0, target));
-      const current = viewport.scrollLeft;
-      const diff = nextTarget - current;
-
-      if (Math.abs(diff) < 0.5) {
-        viewport.scrollLeft = nextTarget;
-        target = null;
-        return;
-      }
-
-      viewport.scrollLeft = current + diff * 0.24;
-      frame = window.requestAnimationFrame(step);
-    };
-
-    // #styleTrack is the wide content; the visible width and scroll position
-    // belong to #styleViewport, so the ratio uses the viewport's box.
-    track.addEventListener("mousemove", (event) => {
-      const max = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-      if (max <= 0) {
-        return;
-      }
-
-      const rect = viewport.getBoundingClientRect();
-      if (rect.width <= 0) {
-        return;
-      }
-
-      const mouseX = Math.min(rect.width, Math.max(0, event.clientX - rect.left));
-      const ratio = mouseX / rect.width;
-      target = ratio * max;
-
-      if (!frame) {
-        frame = window.requestAnimationFrame(step);
+    elements.styleViewport.classList.remove("style-filter__viewport--fallback");
+    styleSwiper = new Swiper(elements.styleViewport, {
+      slidesPerView: "auto",
+      spaceBetween: 15,
+      freeMode: {
+        enabled: true,
+        momentum: true,
+        momentumRatio: 0.6,
+        momentumVelocityRatio: 0.6,
+        sticky: false
+      },
+      mousewheel: {
+        enabled: true,
+        forceToAxis: false,
+        releaseOnEdges: true,
+        sensitivity: 1
+      },
+      grabCursor: true,
+      watchOverflow: true,
+      resistanceRatio: 0.65,
+      breakpoints: {
+        0: {
+          spaceBetween: 7
+        },
+        680: {
+          spaceBetween: 15
+        }
       }
     });
-
-    track.addEventListener("mouseleave", stopFollow);
-    window.addEventListener("blur", stopFollow);
   }
 
   function createCard(artist, originalIndex, visibleIndex) {

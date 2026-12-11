@@ -337,26 +337,52 @@ a,
 .style-filter__viewport {
   flex: 1;
   min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 8px 4px;
+  overflow: hidden;
+  padding: 8px;
   overscroll-behavior-inline: contain;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
   contain: layout paint;
+  cursor: grab;
   -webkit-user-select: none;
   user-select: none;
 }
 
-.style-filter__viewport::-webkit-scrollbar {
-  display: none;
+.style-filter__viewport:active {
+  cursor: grabbing;
 }
 
 .style-filter__track {
   display: flex;
   align-items: flex-start;
-  gap: clamp(6px, 1.2vw, 15px);
+}
+
+.style-filter__track .swiper-slide {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  justify-content: center;
+  width: auto;
+  height: auto;
+}
+
+.style-filter__track .style-chip {
+  cursor: inherit;
+}
+
+.style-filter__viewport--fallback {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: default;
+}
+
+.style-filter__viewport--fallback::-webkit-scrollbar {
+  display: none;
+}
+
+.style-filter__viewport--fallback .swiper-wrapper {
   width: max-content;
+  transform: none !important;
 }
 
 .style-chip {
@@ -1759,6 +1785,10 @@ div[data-netlify-badge],
     width: min(calc(100% - 32px), 560px);
   }
 
+  .style-filter__viewport {
+    padding: 7px;
+  }
+
   .site-header {
     padding: 22px 0;
   }
@@ -1795,14 +1825,6 @@ div[data-netlify-badge],
   .style-filter {
     gap: 8px;
     margin-bottom: 38px;
-  }
-
-  .style-filter__viewport {
-    padding: 7px 2px;
-  }
-
-  .style-filter__track {
-    gap: 7px;
   }
 
   .style-chip {

@@ -10,7 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FDFBF7'/%3E%3Cpath fill='%23E7A2AF' d='M32 10l5.6 16.4L54 32l-16.4 5.6L32 54l-5.6-16.4L10 32l16.4-5.6z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261211-7">
+  <link rel="stylesheet" href="vendor/swiper-bundle.min.css">
+  <link rel="stylesheet" href="styles.css?v=20261211-8">
 </head>
 <body>
   <div class="splash" id="splash" aria-hidden="true">
@@ -63,8 +64,8 @@
             <span class="style-chip__label">全部</span>
           </button>
         </div>
-        <div class="style-filter__viewport" id="styleViewport">
-          <div class="style-filter__track" id="styleTrack"></div>
+        <div class="swiper style-filter__viewport" id="styleViewport">
+          <div class="swiper-wrapper style-filter__track" id="styleTrack"></div>
         </div>
       </section>
 
@@ -149,6 +150,7 @@
     </div>
   </dialog>
 
-  <script src="app.js?v=20261211-7" defer></script>
+  <script src="vendor/swiper-bundle.min.js" defer></script>
+  <script src="app.js?v=20261211-8" defer></script>
 </body>
 </html>
