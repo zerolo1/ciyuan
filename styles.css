@@ -423,6 +423,10 @@ a,
   cursor: pointer;
 }
 
+.style-filter__track .style-chip {
+  cursor: grab;
+}
+
 .style-chip__circle {
   display: grid;
   place-items: center;
@@ -474,9 +478,9 @@ a,
 }
 
 .style-chip[aria-pressed="true"] .style-chip__circle {
-  border-color: rgba(223, 160, 173, 0.58);
-  box-shadow: 0 0 0 4px rgba(255, 182, 193, 0.14), 0 9px 28px rgba(255, 182, 193, 0.2);
-  transform: translateY(-1px) scale(1.035);
+  border-color: var(--pink-deep);
+  box-shadow: 0 0 0 2px rgba(253, 251, 247, 0.95), 0 0 0 6px rgba(255, 182, 193, 0.3), 0 10px 30px rgba(255, 182, 193, 0.24);
+  transform: translateY(-1px) scale(1.045);
 }
 
 .style-chip[aria-pressed="true"] .style-chip__label {
@@ -502,7 +506,7 @@ a,
 }
 
 .style-chip--all[aria-pressed="true"] .style-chip__circle {
-  background: rgba(255, 255, 255, 0.9);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(251, 231, 235, 0.96));
 }
 
 .style-chip--rose .style-chip__circle {

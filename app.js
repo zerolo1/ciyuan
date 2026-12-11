@@ -73,21 +73,28 @@
 
   function bindStyleFilter() {
     elements.styleAllButton.addEventListener("click", () => {
-      const isGlobalReset = state.activeStyle === ALL_STYLES && state.activeRole === ALL_ROLES;
       smoothScrollStyleRail(0);
-
-      if (isGlobalReset) {
-        return;
-      }
-
-      state.activeStyle = ALL_STYLES;
-      state.activeRole = ALL_ROLES;
-      syncStyleFilter();
-      elements.filters.querySelectorAll(".filter-button").forEach((button) => {
-        button.setAttribute("aria-pressed", String(button.dataset.role === ALL_ROLES));
-      });
-      renderCards({ animate: true });
+      resetFilters();
     });
+  }
+
+  function syncRoleFilter() {
+    elements.filters.querySelectorAll(".filter-button").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.role === state.activeRole));
+    });
+  }
+
+  function resetFilters() {
+    if (state.activeRole === ALL_ROLES && state.activeStyle === ALL_STYLES) {
+      return false;
+    }
+
+    state.activeRole = ALL_ROLES;
+    state.activeStyle = ALL_STYLES;
+    syncRoleFilter();
+    syncStyleFilter();
+    renderCards({ animate: true });
+    return true;
   }
 
   function initSplash() {
@@ -256,13 +263,18 @@
       button.dataset.role = role;
       button.setAttribute("aria-pressed", String(role === state.activeRole));
       button.addEventListener("click", () => {
+        if (role === ALL_ROLES) {
+          smoothScrollStyleRail(0);
+          resetFilters();
+          return;
+        }
+
         if (state.activeRole === role) {
           return;
         }
+
         state.activeRole = role;
-        elements.filters.querySelectorAll(".filter-button").forEach((item) => {
-          item.setAttribute("aria-pressed", String(item.dataset.role === role));
-        });
+        syncRoleFilter();
         renderCards({ animate: true });
       });
       elements.filters.append(button);
@@ -550,7 +562,7 @@
       event.stopPropagation();
     }, true);
 
-    viewport.addEventListener("wheel", (event) => {
+    elements.styleFilter.addEventListener("wheel", (event) => {
       if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
         return;
       }
