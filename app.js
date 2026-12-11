@@ -220,6 +220,7 @@
   function renderCards() {
     const visibleArtists = getVisibleArtists();
     elements.cardGrid.replaceChildren();
+    elements.cardGrid.dataset.count = String(visibleArtists.length);
 
     visibleArtists.forEach((artist, visibleIndex) => {
       const originalIndex = state.artists.indexOf(artist);
@@ -244,7 +245,7 @@
     }
 
     elements.emptyMessage.textContent =
-      "「" + state.activeRole + "」分类还在招募中，欢迎点击「✨ 免费入驻」自荐或推荐身边的太太。";
+      "「" + state.activeRole + "」分类还在招募中，欢迎点击「免费入驻」自荐或推荐身边的老师。";
   }
 
   function createCard(artist, originalIndex, visibleIndex) {
