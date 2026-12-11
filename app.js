@@ -415,15 +415,18 @@
 
   function paintCards() {
     const visibleArtists = getVisibleArtists();
-    elements.cardGrid.replaceChildren();
-    elements.cardGrid.dataset.count = String(visibleArtists.length);
+    const originalIndexes = new Map(state.artists.map((artist, index) => [artist, index]));
+    const fragment = document.createDocumentFragment();
 
     visibleArtists.forEach((artist, visibleIndex) => {
-      const originalIndex = state.artists.indexOf(artist);
+      const originalIndex = originalIndexes.get(artist);
       const card = createCard(artist, originalIndex, visibleIndex);
       card.style.setProperty("--card-delay", Math.min(visibleIndex, 6) * 32 + "ms");
-      elements.cardGrid.append(card);
+      fragment.append(card);
     });
+
+    elements.cardGrid.replaceChildren(fragment);
+    elements.cardGrid.dataset.count = String(visibleArtists.length);
 
     const isEmpty = visibleArtists.length === 0;
     if (isEmpty) {
@@ -469,6 +472,8 @@
     let suppressClickUntil = 0;
     let wheelTarget = null;
     let wheelFrame = 0;
+    let dragTarget = null;
+    let dragFrame = 0;
 
     const cancelWheel = () => {
       wheelTarget = null;
@@ -476,6 +481,22 @@
         window.cancelAnimationFrame(wheelFrame);
         wheelFrame = 0;
       }
+    };
+
+    const cancelDragFrame = () => {
+      if (dragFrame) {
+        window.cancelAnimationFrame(dragFrame);
+        dragFrame = 0;
+      }
+    };
+
+    const commitDrag = () => {
+      dragFrame = 0;
+      if (dragTarget === null) {
+        return;
+      }
+      viewport.scrollLeft = dragTarget;
+      dragTarget = null;
     };
 
     const animateWheel = () => {
@@ -501,11 +522,13 @@
       }
 
       cancelWheel();
+      cancelDragFrame();
       pointerActive = true;
       pointerId = event.pointerId;
       startX = event.clientX;
       startScroll = viewport.scrollLeft;
       didDrag = false;
+      dragTarget = null;
     });
 
     viewport.addEventListener("pointermove", (event) => {
@@ -529,7 +552,11 @@
       }
 
       event.preventDefault();
-      viewport.scrollLeft = startScroll - delta;
+      const max = viewport.scrollWidth - viewport.clientWidth;
+      dragTarget = Math.min(max, Math.max(0, startScroll - delta));
+      if (!dragFrame) {
+        dragFrame = window.requestAnimationFrame(commitDrag);
+      }
     });
 
     const finishDrag = (event) => {
@@ -539,6 +566,11 @@
 
       pointerActive = false;
       viewport.classList.remove("is-dragging");
+      cancelDragFrame();
+      if (dragTarget !== null) {
+        viewport.scrollLeft = dragTarget;
+        dragTarget = null;
+      }
       if (viewport.hasPointerCapture(pointerId)) {
         viewport.releasePointerCapture(pointerId);
       }

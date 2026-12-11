@@ -386,6 +386,7 @@ a,
   overscroll-behavior-inline: contain;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  contain: layout paint;
   cursor: grab;
   -webkit-user-select: none;
   user-select: none;
@@ -612,6 +613,12 @@ a,
   transform: scale(0.98);
 }
 
+/*
+ * The card list is already a Grid container. The 12-column tracks are
+ * intentional: the first card spans the full row and the following cards
+ * use 7/5 spans for the asymmetric editorial layout.
+ * The flex on .artist-card below only lays out that single card's contents.
+ */
 .card-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -620,10 +627,12 @@ a,
   transition: opacity 170ms ease-out, transform 170ms ease-out;
 }
 
+/* Promote only during the short filter fade; avoid a permanent page-sized layer. */
 .card-grid.is-filtering {
   opacity: 0;
   pointer-events: none;
-  transform: translateY(5px);
+  transform: translate3d(0, 5px, 0);
+  will-change: opacity, transform;
 }
 
 .artist-card {
