@@ -45,7 +45,7 @@ npx serve -l 8000
 
 ## 入驻按钮与 Netlify Forms
 
-页面右下角的「✨ 免费入驻」会在新标签页打开 [join.html](join.html)，顶部内测提示中的「查看入驻说明」也会提供同一个站内表单入口。
+页面右下角的「免费入驻」会在新标签页打开 [join.html](join.html)，表单会直接提交到 Netlify Forms。
 
 表单使用 **Netlify Forms** 收集，表单名为 `join-application`，访客不需要登录腾讯文档。要让它真正收到提交，需满足：
 
@@ -55,6 +55,8 @@ npx serve -l 8000
 4. 本地 `python -m http.server` 或 GitHub Pages 环境下，表单界面可以预览，但提交接口只有 Netlify 提供。
 
 如果 Netlify 后台没有出现表单，重新触发一次 Netlify 部署，并确认 `join.html` 包含在发布目录中。
+
+作品图片使用三个独立的文件字段（`work_image_1` / `work_image_2` / `work_image_3`），每张不超过 2MB、合计不超过 6MB。Netlify Forms 的规则是每个字段只能接收一个文件，整次提交上限 8MB；AJAX 提交文件时不要手动设置 `Content-Type`。
 
 ## 添加一位创作者
 

@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FDFBF7'/%3E%3Cpath fill='%23E7A2AF' d='M32 10l5.6 16.4L54 32l-16.4 5.6L32 54l-5.6-16.4L10 32l16.4-5.6z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="join.css">
+  <link rel="stylesheet" href="join.css?v=20261212-2">
 </head>
 <body class="join-page">
   <main class="join-shell">
@@ -55,6 +55,7 @@
         name="join-application"
         method="POST"
         action="/"
+        enctype="multipart/form-data"
         data-netlify="true"
         netlify-honeypot="bot-field"
         aria-describedby="joinPrivacy"
@@ -104,11 +105,46 @@
             <span class="join-hint">请填写方便主理人联系你的账号，不会在页面公开展示。</span>
           </label>
 
-          <label class="join-field join-field--full">
-            <span class="join-label">作品链接 <span class="join-optional">选填</span></span>
-            <textarea name="portfolio" rows="3" maxlength="500" placeholder="小红书 / B站 / 微博 / 网盘链接，可填写多个"></textarea>
-            <span class="join-hint">也可以在添加主理人后补交作品图片。</span>
-          </label>
+          <div class="join-field join-field--full join-field--upload">
+            <span class="join-label">作品图片 <span class="join-optional">选填 · 最多 3 张</span></span>
+            <div class="join-upload" data-upload-grid>
+              <div class="join-upload__slot" data-upload-slot>
+                <input class="join-upload__input" id="workImage1" type="file" name="work_image_1" accept="image/*" aria-label="作品图片 1" aria-describedby="joinUploadHint">
+                <label class="join-upload__trigger" for="workImage1">
+                  <span class="join-upload__empty" aria-hidden="true">
+                    <span class="join-upload__plus">+</span>
+                    <span class="join-upload__empty-text">添加图片</span>
+                  </span>
+                  <img class="join-upload__preview" alt="" hidden>
+                </label>
+                <button class="join-upload__remove" type="button" aria-label="移除作品图片 1" hidden>×</button>
+              </div>
+              <div class="join-upload__slot" data-upload-slot>
+                <input class="join-upload__input" id="workImage2" type="file" name="work_image_2" accept="image/*" aria-label="作品图片 2" aria-describedby="joinUploadHint">
+                <label class="join-upload__trigger" for="workImage2">
+                  <span class="join-upload__empty" aria-hidden="true">
+                    <span class="join-upload__plus">+</span>
+                    <span class="join-upload__empty-text">添加图片</span>
+                  </span>
+                  <img class="join-upload__preview" alt="" hidden>
+                </label>
+                <button class="join-upload__remove" type="button" aria-label="移除作品图片 2" hidden>×</button>
+              </div>
+              <div class="join-upload__slot" data-upload-slot>
+                <input class="join-upload__input" id="workImage3" type="file" name="work_image_3" accept="image/*" aria-label="作品图片 3" aria-describedby="joinUploadHint">
+                <label class="join-upload__trigger" for="workImage3">
+                  <span class="join-upload__empty" aria-hidden="true">
+                    <span class="join-upload__plus">+</span>
+                    <span class="join-upload__empty-text">添加图片</span>
+                  </span>
+                  <img class="join-upload__preview" alt="" hidden>
+                </label>
+                <button class="join-upload__remove" type="button" aria-label="移除作品图片 3" hidden>×</button>
+              </div>
+            </div>
+            <span class="join-hint" id="joinUploadHint">支持常见图片格式，单张不超过 2MB，最多 3 张，提交时会随申请一起上传。</span>
+            <p class="join-upload__error" id="joinUploadError" role="alert" hidden></p>
+          </div>
         </div>
 
         <label class="join-consent">
@@ -116,7 +152,7 @@
           <span>我同意将以上资料用于图鉴收录审核，联系方式不会公开展示。</span>
         </label>
 
-        <p class="join-privacy" id="joinPrivacy">带 <em>*</em> 为必填项。提交无需登录腾讯文档。</p>
+        <p class="join-privacy" id="joinPrivacy">带 <em>*</em> 为必填项。作品图片仅用于收录审核，不会公开展示。</p>
 
         <button class="join-submit" id="joinSubmit" type="submit">
           <span class="join-submit__label">提交入驻申请</span>
@@ -143,6 +179,6 @@
     </footer>
   </main>
 
-  <script src="join.js" defer></script>
+  <script src="join.js?v=20261212-2" defer></script>
 </body>
 </html>
