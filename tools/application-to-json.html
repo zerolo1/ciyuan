@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FDFBF7">
+  <title>申请转 data.json · 次元指南</title>
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --ink: #302b2d;
+      --ink-soft: #6f6569;
+      --ink-faint: #93868a;
+      --pink: #ffb6c1;
+      --pink-deep: #dfa0ad;
+      --lilac: #d8c4f0;
+      --glass: rgba(255, 255, 255, 0.55);
+      --line: rgba(255, 255, 255, 0.62);
+      --field-line: rgba(48, 43, 45, 0.14);
+      --font-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+      --font-sans: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: var(--font-sans);
+      line-height: 1.7;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .shell {
+      width: min(calc(100% - 48px), 1180px);
+      margin: 0 auto;
+      padding: 42px 0 70px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 48px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .brand__mark {
+      color: var(--pink-deep);
+      font-size: 0.75rem;
+    }
+
+    .local-badge {
+      color: var(--ink-faint);
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .hero {
+      max-width: 760px;
+      margin-bottom: 32px;
+    }
+
+    .kicker {
+      margin: 0 0 12px;
+      color: var(--ink-faint);
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+    }
+
+    .intro {
+      max-width: 620px;
+      margin: 14px 0 0;
+      color: var(--ink-soft);
+      font-size: 13px;
+      line-height: 1.85;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      min-width: 0;
+      padding: 20px;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(255, 182, 193, 0.1);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    .panel--output {
+      grid-column: 1 / -1;
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+
+    .panel-title {
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    .panel-title span {
+      margin-right: 7px;
+      color: var(--pink-deep);
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: 0.06em;
+    }
+
+    .source {
+      display: block;
+      width: 100%;
+      min-height: 310px;
+      padding: 14px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid var(--field-line);
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.8;
+      resize: vertical;
+      outline: none;
+      transition: border-color 200ms ease-out, box-shadow 200ms ease-out;
+    }
+
+    .source:focus,
+    .field-input:focus,
+    .field-select:focus,
+    .output:focus {
+      border-color: rgba(223, 160, 173, 0.7);
+      box-shadow: 0 0 0 3px rgba(255, 182, 193, 0.14);
+    }
+
+    .source::placeholder,
+    .field-input::placeholder {
+      color: #b3a6aa;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 7px 12px;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.48);
+      border: 1px solid var(--field-line);
+      border-radius: 999px;
+      font-size: 10px;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+      transition: background-color 200ms ease-out, border-color 200ms ease-out, transform 200ms ease-out;
+    }
+
+    .button:hover {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: rgba(223, 160, 173, 0.4);
+    }
+
+    .button:active {
+      transform: scale(0.98);
+    }
+
+    .button--primary {
+      color: var(--ink);
+      background: linear-gradient(135deg, rgba(255, 182, 193, 0.84), rgba(216, 196, 240, 0.84));
+      border-color: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 6px 18px rgba(255, 182, 193, 0.14);
+    }
+
+    .button--primary:hover {
+      background: linear-gradient(135deg, rgba(255, 182, 193, 0.96), rgba(216, 196, 240, 0.96));
+    }
+
+    .button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .hint {
+      margin: 11px 0 0;
+      color: var(--ink-faint);
+      font-size: 9.5px;
+      line-height: 1.75;
+    }
+
+    .hint code {
+      color: var(--ink-soft);
+      font-family: var(--font-mono);
+      font-size: 0.94em;
+    }
+
+    .parse-status {
+      min-height: 18px;
+      margin: 12px 0 0;
+      color: var(--ink-faint);
+      font-size: 9.5px;
+      line-height: 1.6;
+    }
+
+    .parse-status.is-ok {
+      color: #8f747b;
+    }
+
+    .parse-status.is-warn {
+      color: #b96b79;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .field {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field--full {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      color: var(--ink-soft);
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 10px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid var(--field-line);
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.5;
+      outline: none;
+      transition: border-color 200ms ease-out, box-shadow 200ms ease-out;
+    }
+
+    .field-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%2393868a' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-position: right 10px center;
+      background-repeat: no-repeat;
+      background-size: 12px;
+      padding-right: 30px;
+      cursor: pointer;
+    }
+
+    .output {
+      display: block;
+      width: 100%;
+      min-height: 330px;
+      padding: 15px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid var(--field-line);
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.8;
+      resize: vertical;
+      outline: none;
+      transition: border-color 200ms ease-out, box-shadow 200ms ease-out;
+    }
+
+    .output::placeholder {
+      color: #b3a6aa;
+    }
+
+    .copy-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      margin-top: 13px;
+    }
+
+    .copy-status {
+      min-height: 18px;
+      margin: 0 0 0 2px;
+      color: var(--ink-faint);
+      font-size: 9.5px;
+      line-height: 1.6;
+    }
+
+    .copy-status.is-ok {
+      color: #8f747b;
+    }
+
+    .copy-status.is-warn {
+      color: #b96b79;
+    }
+
+    .footnote {
+      margin: 18px 0 0;
+      color: var(--ink-faint);
+      font-size: 9.5px;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 860px) {
+      .shell {
+        width: min(calc(100% - 32px), 720px);
+        padding-top: 26px;
+      }
+
+      .topbar {
+        margin-bottom: 34px;
+      }
+
+      .local-badge {
+        display: none;
+      }
+
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .panel--output {
+        grid-column: auto;
+      }
+
+      .source {
+        min-height: 220px;
+      }
+
+      .output {
+        min-height: 280px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .shell {
+        width: min(calc(100% - 24px), 480px);
+        padding-bottom: 44px;
+      }
+
+      .panel {
+        padding: 16px;
+        border-radius: 16px;
+      }
+
+      h1 {
+        font-size: clamp(2.15rem, 12vw, 2.8rem);
+      }
+
+      .intro {
+        font-size: 12px;
+      }
+
+      .toolbar {
+        width: 100%;
+      }
+
+      .toolbar .button {
+        flex: 1;
+      }
+
+      .fields {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .field--full {
+        grid-column: auto;
+      }
+
+      .copy-row {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .copy-row .button {
+        width: 100%;
+      }
+
+      .copy-status {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topbar">
+      <a class="brand" href="../index.html">
+        <span class="brand__mark" aria-hidden="true">✦</span>
+        <span>次元指南</span>
+      </a>
+      <span class="local-badge">Local Tool · 数据不离开浏览器</span>
+    </div>
+
+    <header class="hero">
+      <p class="kicker">Application → data.json</p>
+      <h1>申请转 JSON</h1>
+      <p class="intro">
+        把 Web3Forms 发来的纯文本申请整段粘贴到左侧，工具会自动识别圈名、服务类型、城市、起步价、标签和联系方式。
+        核对右侧字段后，一键复制成可直接放进 <code>data.json</code> 的创作者对象。
+      </p>
+    </header>
+
+    <div class="grid">
+      <section class="panel" aria-labelledby="sourceTitle">
+        <div class="panel-head">
+          <h2 class="panel-title" id="sourceTitle"><span>01</span>粘贴申请文本</h2>
+          <div class="toolbar">
+            <button class="button" id="sampleButton" type="button">填入示例</button>
+            <button class="button" id="clearButton" type="button">清空</button>
+          </div>
+        </div>
+        <textarea
+          class="source"
+          id="source"
+          spellcheck="false"
+          placeholder="把 Web3Forms 的纯文本整段粘贴到这里，例如：
+
+cn: 小桃
+service_type: 妆娘
+city: 城西区
+starting_price: ¥80 起
+core_tags: 甜妹, JK, 日系
+contact: 微信号 xiaotao_test"
+        ></textarea>
+        <p class="hint">
+          支持中文字段标签或表单 name 字段：<code>圈名 / CN</code>、<code>服务类型</code>、<code>所在城市 / 区域</code>、
+          <code>参考起步价</code>、<code>核心标签</code>、<code>联系方式</code>。
+        </p>
+        <p class="parse-status" id="parseStatus" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="fieldsTitle">
+        <div class="panel-head">
+          <h2 class="panel-title" id="fieldsTitle"><span>02</span>核对解析字段</h2>
+        </div>
+        <div class="fields">
+          <label class="field">
+            <span class="field-label">圈名</span>
+            <input class="field-input" id="fieldName" type="text" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="field-label">服务类型</span>
+            <input class="field-input" id="fieldRole" type="text" autocomplete="off" placeholder="例如：妆娘 · 毛娘">
+          </label>
+          <label class="field">
+            <span class="field-label">所在城市 / 区域</span>
+            <input class="field-input" id="fieldCity" type="text" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="field-label">参考起步价</span>
+            <input class="field-input" id="fieldPrice" type="text" autocomplete="off">
+          </label>
+          <label class="field field--full">
+            <span class="field-label">核心标签（用逗号或顿号分隔）</span>
+            <input class="field-input" id="fieldTags" type="text" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="field-label">联系平台</span>
+            <select class="field-select" id="fieldPlatform">
+              <option>微信</option>
+              <option>QQ</option>
+              <option>邮箱</option>
+              <option>小红书</option>
+              <option>B站</option>
+              <option>微博</option>
+              <option>联系方式</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">联系账号</span>
+            <input class="field-input" id="fieldContact" type="text" autocomplete="off" placeholder="微信号 / QQ / 邮箱">
+          </label>
+          <label class="field field--full">
+            <span class="field-label">当前状态</span>
+            <select class="field-select" id="fieldStatus">
+              <option value="待确认">待确认</option>
+              <option value="可约">可约</option>
+              <option value="排单中">排单中</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint">如果文本格式特殊导致识别不全，直接在这里手动补全即可。</p>
+      </section>
+
+      <section class="panel panel--output" aria-labelledby="outputTitle">
+        <div class="panel-head">
+          <h2 class="panel-title" id="outputTitle"><span>03</span>复制 data.json 对象</h2>
+          <span class="local-badge">可直接编辑 JSON</span>
+        </div>
+        <textarea class="output" id="output" spellcheck="false" placeholder="填写圈名后，这里会生成 data.json 条目。"></textarea>
+        <div class="copy-row">
+          <button class="button button--primary" id="copyButton" type="button">复制 JSON 对象</button>
+          <button class="button" id="copyCommaButton" type="button">复制为数组项（带逗号）</button>
+          <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
+        </div>
+        <p class="footnote">
+          插入到 <code>data.json</code> 的 <code>artists</code> 数组中：加在两条之间时使用带逗号版本；加在数组最后一条时使用不带逗号版本。
+          默认头像、作品占位图和 ID 可以根据需要直接在 JSON 里修改。
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const source = document.getElementById("source");
+      const sampleButton = document.getElementById("sampleButton");
+      const clearButton = document.getElementById("clearButton");
+      const parseStatus = document.getElementById("parseStatus");
+      const copyStatus = document.getElementById("copyStatus");
+      const output = document.getElementById("output");
+      const copyButton = document.getElementById("copyButton");
+      const copyCommaButton = document.getElementById("copyCommaButton");
+
+      const fields = {
+        name: document.getElementById("fieldName"),
+        role: document.getElementById("fieldRole"),
+        city: document.getElementById("fieldCity"),
+        price: document.getElementById("fieldPrice"),
+        tags: document.getElementById("fieldTags"),
+        platform: document.getElementById("fieldPlatform"),
+        contact: document.getElementById("fieldContact"),
+        status: document.getElementById("fieldStatus")
+      };
+
+      const SAMPLE = [
+        "New Submission from Web3Forms",
+        "",
+        "cn: 小桃",
+        "service_type: 妆娘",
+        "city: 城西区",
+        "starting_price: ¥80 起",
+        "core_tags: 甜妹, JK, 日系",
+        "contact: 微信号 xiaotao_test",
+        "consent: 同意"
+      ].join("\n");
+
+      const ALIASES = {
+        name: ["cn", "圈名", "圈名cn", "名字", "姓名", "昵称", "name"],
+        role: ["servicetype", "服务类型", "类型", "role"],
+        city: ["city", "所在城市", "所在城市区域", "城市", "地区", "location"],
+        price: ["startingprice", "参考起步价", "起步价", "价格", "报价", "price"],
+        tags: ["coretags", "核心标签", "标签", "风格", "擅长风格", "tags", "style"],
+        contact: ["contact", "联系方式", "联系", "微信", "微信号", "qq", "邮箱"]
+      };
+
+      const PLATFORM_PATTERNS = [
+        { platform: "微信", pattern: /^(?:微信号|微信|wechat|vx|wx)\s*[:：]?\s*/i },
+        { platform: "QQ", pattern: /^(?:qq号|qq)\s*[:：]?\s*/i },
+        { platform: "邮箱", pattern: /^(?:邮箱|电子邮件|email|e-mail)\s*[:：]?\s*/i },
+        { platform: "小红书", pattern: /^(?:小红书|xhs)\s*[:：]?\s*/i },
+        { platform: "B站", pattern: /^(?:b站|bilibili|bili)\s*[:：]?\s*/i },
+        { platform: "微博", pattern: /^(?:微博|weibo)\s*[:：]?\s*/i }
+      ];
+
+      let currentId = makeId();
+      let parseTimer = 0;
+
+      source.addEventListener("input", () => {
+        window.clearTimeout(parseTimer);
+        parseTimer = window.setTimeout(parseSource, 180);
+      });
+
+      sampleButton.addEventListener("click", () => {
+        source.value = SAMPLE;
+        parseSource();
+        source.focus();
+      });
+
+      clearButton.addEventListener("click", () => {
+        source.value = "";
+        Object.values(fields).forEach((field) => {
+          if (field.tagName === "SELECT") {
+            field.value = field === fields.status ? "待确认" : "联系方式";
+          } else {
+            field.value = "";
+          }
+        });
+        currentId = makeId();
+        updateOutput();
+        setParseStatus("已清空，粘贴新申请或手动填写右侧字段。", "");
+      });
+
+      Object.values(fields).forEach((field) => {
+        field.addEventListener("input", updateOutput);
+        field.addEventListener("change", updateOutput);
+      });
+
+      copyButton.addEventListener("click", () => copyText(output.value, false));
+      copyCommaButton.addEventListener("click", () => copyText(output.value, true));
+      output.addEventListener("input", updateCopyState);
+
+      parseSource();
+
+      function parseSource() {
+        const parsed = parseApplication(source.value);
+        const keys = Object.keys(parsed).filter((key) => parsed[key]);
+
+        fields.name.value = parsed.name || "";
+        fields.role.value = parsed.role || "";
+        fields.city.value = parsed.city || "";
+        fields.price.value = parsed.price || "";
+        fields.tags.value = parsed.tags || "";
+        fields.status.value = "待确认";
+
+        if (parsed.contact) {
+          const contact = detectContact(parsed.contact);
+          fields.platform.value = contact.platform;
+          fields.contact.value = contact.account;
+        } else {
+          fields.platform.value = "联系方式";
+          fields.contact.value = "";
+        }
+
+        currentId = makeId();
+        updateOutput();
+
+        if (!source.value.trim()) {
+          setParseStatus("粘贴申请文本后会自动解析。", "");
+          return;
+        }
+
+        if (!keys.length) {
+          setParseStatus("没有识别到标准字段，请在右侧手动填写。", "warn");
+          return;
+        }
+
+        if (!fields.name.value.trim()) {
+          setParseStatus("已识别 " + keys.length + " 个字段，但缺少圈名，请手动补全。", "warn");
+          return;
+        }
+
+        setParseStatus("已识别 " + keys.length + " 个字段，请核对后复制。", "ok");
+      }
+
+      function parseApplication(text) {
+        const parsed = {};
+        const lines = String(text || "").split(/\r?\n/);
+
+        for (let index = 0; index < lines.length; index++) {
+          const rawLine = cleanText(lines[index]);
+          if (!rawLine) {
+            continue;
+          }
+
+          const match = rawLine.match(/^([^:：]{1,60})\s*[:：]\s*(.*)$/);
+          if (match) {
+            const field = resolveField(match[1]);
+            if (field) {
+              const value = cleanValue(match[2]);
+              if (value) {
+                parsed[field] = value;
+              } else {
+                const next = takeNextValue(lines, index + 1);
+                if (next.value !== null) {
+                  parsed[field] = next.value;
+                  index = next.index;
+                }
+              }
+              continue;
+            }
+          }
+
+          const labelOnly = resolveField(rawLine);
+          if (labelOnly) {
+            const next = takeNextValue(lines, index + 1);
+            if (next.value !== null) {
+              parsed[labelOnly] = next.value;
+              index = next.index;
+            }
+          }
+        }
+
+        return parsed;
+      }
+
+      function takeNextValue(lines, start) {
+        for (let index = start; index < lines.length; index++) {
+          const value = cleanText(lines[index]);
+          if (!value) {
+            continue;
+          }
+          if (resolveField(value)) {
+            return { value: null, index: start };
+          }
+          return { value: cleanValue(value), index };
+        }
+        return { value: null, index: start };
+      }
+
+      function resolveField(label) {
+        const normalized = normalizeLabel(label);
+        if (!normalized) {
+          return "";
+        }
+
+        for (const [field, aliases] of Object.entries(ALIASES)) {
+          if (aliases.includes(normalized)) {
+            return field;
+          }
+        }
+        return "";
+      }
+
+      function normalizeLabel(value) {
+        return String(value || "")
+          .replace(/<[^>]*>/g, " ")
+          .replace(/[*_`#]/g, "")
+          .replace(/（[^）]*）|\([^)]*\)/g, " ")
+          .toLowerCase()
+          .replace(/[\s\u00a0/／\\|｜·•、,，.:：\-—_]+/g, "");
+      }
+
+      function cleanText(value) {
+        return String(value || "")
+          .replace(/^\s*(?:[-*•·]|\d+[.)、])\s+/, "")
+          .replace(/<[^>]*>/g, "")
+          .trim();
+      }
+
+      function cleanValue(value) {
+        return String(value || "")
+          .replace(/^\s*(?:[-*•·])\s+/, "")
+          .replace(/\s+$/, "")
+          .trim();
+      }
+
+      function detectContact(value) {
+        const raw = cleanValue(value);
+
+        for (const item of PLATFORM_PATTERNS) {
+          if (item.pattern.test(raw)) {
+            const account = raw.replace(item.pattern, "").replace(/^[:：]\s*/, "").trim();
+            return { platform: item.platform, account: account || raw };
+          }
+        }
+
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
+          return { platform: "邮箱", account: raw };
+        }
+
+        return { platform: "联系方式", account: raw };
+      }
+
+      function splitTags(value) {
+        const tags = cleanValue(value)
+          .split(/[,，、;；\/／|｜]+|\s+/)
+          .map((tag) => tag.trim())
+          .filter(Boolean);
+        return Array.from(new Set(tags));
+      }
+
+      function normalizeRole(value) {
+        return cleanValue(value)
+          .replace(/\s*[\/／]\s*/g, " · ")
+          .replace(/\s*·\s*/g, " · ")
+          .trim();
+      }
+
+      function makeId() {
+        const now = new Date();
+        const pad = (number) => String(number).padStart(2, "0");
+        const stamp = [
+          now.getFullYear(),
+          pad(now.getMonth() + 1),
+          pad(now.getDate())
+        ].join("") + "-" + [pad(now.getHours()), pad(now.getMinutes()), pad(now.getSeconds())].join("");
+        return "apply-" + stamp + "-" + Math.random().toString(36).slice(2, 6);
+      }
+
+      function buildEntry() {
+        const name = cleanValue(fields.name.value);
+        const role = normalizeRole(fields.role.value) || "创作者";
+        const location = cleanValue(fields.city.value);
+        const price = cleanValue(fields.price.value) || "价格私聊";
+        const account = cleanValue(fields.contact.value);
+
+        return {
+          id: currentId,
+          name: name,
+          role: role,
+          avatar: Array.from(name)[0] || "✦",
+          image: "https://picsum.photos/seed/" + encodeURIComponent(currentId) + "/1200/800",
+          location: location,
+          status: fields.status.value,
+          style: splitTags(fields.tags.value),
+          price: price,
+          priceNote: "",
+          contact: {
+            platform: fields.platform.value,
+            account: account,
+            note: "添加请备注「漫展约妆」",
+            url: ""
+          }
+        };
+      }
+
+      function updateOutput() {
+        const name = cleanValue(fields.name.value);
+        if (!name) {
+          output.value = "";
+          updateCopyState();
+          return;
+        }
+        output.value = JSON.stringify(buildEntry(), null, 2);
+        updateCopyState();
+      }
+
+      function updateCopyState() {
+        const hasOutput = Boolean(output.value.trim());
+        copyButton.disabled = !hasOutput;
+        copyCommaButton.disabled = !hasOutput;
+      }
+
+      function setParseStatus(message, tone) {
+        parseStatus.textContent = message;
+        parseStatus.classList.toggle("is-ok", tone === "ok");
+        parseStatus.classList.toggle("is-warn", tone === "warn");
+      }
+
+      async function copyText(text, withComma) {
+        if (!text.trim()) {
+          return;
+        }
+
+        const finalText = withComma ? text.replace(/\s+$/, "") + "," : text;
+
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(finalText);
+          } else {
+            fallbackCopy(finalText);
+          }
+          showCopyStatus(withComma ? "已复制带逗号的数组项。" : "已复制 JSON 对象。", "ok");
+        } catch (error) {
+          try {
+            fallbackCopy(finalText);
+            showCopyStatus(withComma ? "已复制带逗号的数组项。" : "已复制 JSON 对象。", "ok");
+          } catch (fallbackError) {
+            output.focus();
+            output.select();
+            showCopyStatus("复制失败，已选中 JSON，请按 Ctrl/Cmd+C。", "warn");
+          }
+        }
+      }
+
+      function fallbackCopy(text) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        textarea.style.opacity = "0";
+        document.body.append(textarea);
+        textarea.select();
+        const copied = document.execCommand("copy");
+        textarea.remove();
+        if (!copied) {
+          throw new Error("copy failed");
+        }
+      }
+
+      function showCopyStatus(message, tone) {
+        copyStatus.textContent = message;
+        copyStatus.classList.toggle("is-ok", tone === "ok");
+        copyStatus.classList.toggle("is-warn", tone === "warn");
+        window.clearTimeout(showCopyStatus.timer);
+        showCopyStatus.timer = window.setTimeout(() => {
+          copyStatus.textContent = "";
+          copyStatus.classList.remove("is-ok", "is-warn");
+        }, 2600);
+      }
+    })();
+  </script>
+</body>
+</html>
