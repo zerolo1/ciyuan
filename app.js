@@ -5,7 +5,8 @@
   const ALL_ROLES = "全部";
   const ALL_STYLES = "全部";
   const FILTER_CATEGORIES = [ALL_ROLES, "妆娘", "毛娘", "摄影", "道具"];
-  const BASE_STYLES = Object.freeze([
+  // 固定基础风格：不依赖 data.json，任何情况下都显示。
+  const baseStyles = [
     "甜妹",
     "JK",
     "日系",
@@ -17,7 +18,7 @@
     "造型定制",
     "双马尾",
     "公主切"
-  ]);
+  ];
 
   const CONTACT_NOTE_BY_ROLE = Object.freeze({
     妆娘: "添加请备注「漫展约妆」",
@@ -354,6 +355,7 @@
   function collectStyles(artists) {
     const dynamicStyles = [];
 
+    // 从 data.json 当前所有创作者身上提取 styles。
     artists.forEach((artist) => {
       artist.styles.forEach((style) => {
         if (style !== ALL_STYLES && !dynamicStyles.includes(style)) {
@@ -362,7 +364,9 @@
       });
     });
 
-    return Array.from(new Set([...BASE_STYLES, ...dynamicStyles]));
+    // 基础风格 + 动态风格，再用 Set 去重。
+    const mergedArray = [...baseStyles, ...dynamicStyles];
+    return Array.from(new Set(mergedArray));
   }
 
   function getStyleMark(style) {
