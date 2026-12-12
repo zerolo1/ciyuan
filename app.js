@@ -5,6 +5,19 @@
   const ALL_ROLES = "全部";
   const ALL_STYLES = "全部";
   const FILTER_CATEGORIES = [ALL_ROLES, "妆娘", "毛娘", "摄影", "道具"];
+  const BASE_STYLES = Object.freeze([
+    "甜妹",
+    "JK",
+    "日系",
+    "少年感",
+    "洛丽塔",
+    "伪素颜",
+    "古风",
+    "万用毛",
+    "造型定制",
+    "双马尾",
+    "公主切"
+  ]);
 
   const CONTACT_NOTE_BY_ROLE = Object.freeze({
     妆娘: "添加请备注「漫展约妆」",
@@ -339,15 +352,17 @@
   }
 
   function collectStyles(artists) {
-    const styles = [];
+    const dynamicStyles = [];
+
     artists.forEach((artist) => {
       artist.styles.forEach((style) => {
-        if (!styles.includes(style)) {
-          styles.push(style);
+        if (style !== ALL_STYLES && !dynamicStyles.includes(style)) {
+          dynamicStyles.push(style);
         }
       });
     });
-    return styles;
+
+    return Array.from(new Set([...BASE_STYLES, ...dynamicStyles]));
   }
 
   function getStyleMark(style) {
@@ -430,13 +445,14 @@
   }
 
   function updateEmptyState() {
-    elements.emptyTitle.textContent = "暂无数据";
+    const hasStyle = state.activeStyle !== ALL_STYLES;
+    elements.emptyTitle.textContent = hasStyle ? "暂无该风格创作者" : "暂无数据";
     const labels = [];
 
     if (state.activeRole !== ALL_ROLES) {
       labels.push(state.activeRole);
     }
-    if (state.activeStyle !== ALL_STYLES) {
+    if (hasStyle) {
       labels.push(state.activeStyle);
     }
 
