@@ -6,6 +6,14 @@
   const ALL_STYLES = "全部";
   const FILTER_CATEGORIES = [ALL_ROLES, "妆娘", "毛娘", "摄影", "道具"];
 
+  const CONTACT_NOTE_BY_ROLE = Object.freeze({
+    妆娘: "添加请备注「漫展约妆」",
+    毛娘: "添加请备注「假发定制/约毛」",
+    摄影: "添加请备注「约拍/漫展摄影」",
+    道具: "添加请备注「道具定制」"
+  });
+  const DEFAULT_CONTACT_NOTE = "添加请备注「次元指南入驻」";
+
   const PALETTES = [
     { key: "rose", glow: "rgba(255, 174, 207, 0.42)" },
     { key: "peach", glow: "rgba(255, 201, 177, 0.36)" },
@@ -33,6 +41,8 @@
     contactDialog: document.getElementById("contactDialog"),
     dialogClose: document.getElementById("dialogClose"),
     dialogAvatar: document.getElementById("dialogAvatar"),
+    dialogAvatarImage: document.getElementById("dialogAvatarImage"),
+    dialogAvatarFallback: document.getElementById("dialogAvatarFallback"),
     dialogName: document.getElementById("dialogName"),
     dialogRole: document.getElementById("dialogRole"),
     dialogPlatform: document.getElementById("dialogPlatform"),
@@ -167,12 +177,19 @@
       return null;
     }
 
+    const imageSources = [
+      ...(Array.isArray(artist.image) ? artist.image : [artist.image]),
+      ...(Array.isArray(artist.images) ? artist.images : [])
+    ].map(toText).filter(Boolean);
+
     return {
       id: toText(artist.id),
       name,
+      type: toText(artist.type),
       role: getRoleLabel(artist.role),
       avatar: toText(artist.avatar),
-      image: toText(artist.image),
+      image: imageSources[0] || "",
+      images: Array.from(new Set(imageSources)),
       location: toText(artist.location),
       status: toText(artist.status),
       styles: normalizeStyles(artist.style !== undefined ? artist.style : artist.styles),
@@ -625,6 +642,28 @@
     return /^(?:https?:\/\/|data:image\/|\.{0,2}\/)/i.test(value);
   }
 
+  function getAvatarSource(artist) {
+    if (isImageSource(artist.avatar)) {
+      return artist.avatar;
+    }
+
+    const candidates = [artist.image, ...(artist.images || [])];
+    return candidates.find((value) => isImageSource(value)) || "";
+  }
+
+  function getContactNote(artist) {
+    const type = artist.type;
+    const categories = FILTER_CATEGORIES.slice(1);
+
+    if (type) {
+      const typeRole = categories.find((item) => type.includes(item));
+      return CONTACT_NOTE_BY_ROLE[typeRole] || DEFAULT_CONTACT_NOTE;
+    }
+
+    const role = categories.find((item) => artist.role.includes(item));
+    return CONTACT_NOTE_BY_ROLE[role] || DEFAULT_CONTACT_NOTE;
+  }
+
   function showLoading() {
     elements.loadState.hidden = false;
     elements.errorState.hidden = true;
@@ -681,21 +720,33 @@
     state.currentArtist = artist;
     const contact = artist.contact;
     const avatar = elements.dialogAvatar;
+    const avatarImage = elements.dialogAvatarImage;
+    const avatarFallback = elements.dialogAvatarFallback;
 
     PALETTES.forEach((item) => avatar.classList.remove("avatar--" + item.key));
     avatar.classList.add("avatar--" + palette.key);
-    avatar.replaceChildren();
-    if (isImageSource(artist.avatar)) {
-      const image = document.createElement("img");
-      image.src = artist.avatar;
-      image.alt = "";
-      image.addEventListener("error", () => {
-        image.remove();
-        avatar.textContent = getFallbackAvatar(artist.name);
-      });
-      avatar.append(image);
-    } else {
-      avatar.textContent = artist.avatar || getFallbackAvatar(artist.name);
+
+    avatarImage.hidden = true;
+    avatarImage.alt = "";
+    avatarImage.onload = null;
+    avatarImage.onerror = null;
+    avatarImage.removeAttribute("src");
+    avatarFallback.hidden = false;
+    avatarFallback.textContent = getFallbackAvatar(artist.name);
+
+    const avatarSource = getAvatarSource(artist);
+    if (avatarSource) {
+      avatarImage.alt = artist.name + "的头像";
+      avatarImage.onload = () => {
+        avatarImage.hidden = false;
+        avatarFallback.hidden = true;
+      };
+      avatarImage.onerror = () => {
+        avatarImage.hidden = true;
+        avatarFallback.hidden = false;
+        avatarImage.removeAttribute("src");
+      };
+      avatarImage.src = avatarSource;
     }
 
     elements.dialogName.textContent = artist.name;
@@ -704,7 +755,7 @@
       .filter(Boolean)
       .join(" · ");
     elements.dialogAccount.textContent = contact.account || "暂未公开联系方式";
-    elements.dialogNote.textContent = contact.note;
+    elements.dialogNote.textContent = getContactNote(artist);
     elements.copyFeedback.textContent = "";
     resetCopyButton();
 
