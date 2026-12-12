@@ -1,59 +1,25 @@
 {
   "meta": {
-    "updatedAt": "2026.12.11"
+    "updatedAt": "2026.12.12"
   },
   "artists": [
     {
-      "id": "test-01",
-      "name": "小桃",
-      "role": "妆娘",
-      "avatar": "🌸",
-      "image": "https://picsum.photos/id/64/1200/800",
-      "location": "城西区",
-      "status": "可约",
-      "style": ["甜妹", "JK", "日系", "少年感", "洛丽塔", "伪素颜"],
-      "price": "¥80 起",
-      "priceNote": "基础妆面 · 不含假发",
-      "contact": {
-        "platform": "微信",
-        "account": "xiaotao_test",
-        "note": "测试联系方式，添加请备注「漫展约妆」",
-        "url": ""
-      }
-    },
-    {
-      "id": "test-02",
-      "name": "阿紫",
+      "id": "apply-20261212-114351-moh9",
+      "name": "叙鸢",
       "role": "毛娘",
-      "avatar": "🪄",
-      "image": "https://picsum.photos/id/1027/1200/800",
-      "location": "城中区",
-      "status": "可约",
-      "style": ["古风", "万用毛", "造型定制", "公主切", "双马尾", "少年感"],
-      "price": "¥120 起",
-      "priceNote": "基础造型 · 不含假发购买",
+      "avatar": "叙",
+      "image": "./images/xuyuan.jpg",
+      "location": "湖南",
+      "status": "待确认",
+      "style": [
+        "毛流"
+      ],
+      "price": "¥200 起",
+      "priceNote": "",
       "contact": {
-        "platform": "小红书",
-        "account": "@azi_test",
-        "note": "测试联系方式，私信请发送角色图",
-        "url": ""
-      }
-    },
-    {
-      "id": "test-03",
-      "name": "小鹿",
-      "role": "妆娘 · 毛娘",
-      "avatar": "🦌",
-      "image": "https://picsum.photos/id/65/1200/800",
-      "location": "海湖新区",
-      "status": "排单中",
-      "style": ["Cos", "仿妆", "舞台妆", "甜妹", "古风", "兽耳"],
-      "price": "¥160 起",
-      "priceNote": "可妆造一体打包",
-      "contact": {
-        "platform": "B站",
-        "account": "小鹿测试号",
-        "note": "测试联系方式，私信获取近期排期",
+        "platform": "QQ",
+        "account": "592372556",
+        "note": "添加请备注「漫展约妆」",
         "url": ""
       }
     }
