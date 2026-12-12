@@ -49,10 +49,9 @@ npx serve -l 8000
 
 部署前必须完成：
 
-1. 在 Web3Forms 后台创建一个 Access Key。
-2. 打开 `join.html`，把 `<input type="hidden" name="access_key" value="你的AccessKey">` 的 `你的AccessKey` 替换为真实 Key。
-3. 在 Web3Forms 后台配置接收通知的邮箱，并建议设置允许提交的域名。
-4. **文件附件是 Web3Forms 的 Pro 功能**；如果当前套餐不支持附件，文字字段仍会提交，但作品图片不会收到。
+1. Access Key 已写入 `join.html` 的隐藏字段；如需更换，更新该字段的 `value`。
+2. 在 Web3Forms 后台配置接收通知的邮箱，并建议设置允许提交的域名。
+3. **文件附件是 Web3Forms 的 Pro 功能**；如果当前套餐不支持附件，文字字段仍会提交，但作品图片不会收到。
 
 作品图片使用三个独立的文件字段（`work_image_1` / `work_image_2` / `work_image_3`），每张不超过 2MB、总计不超过 4.8MB。表单保留 `enctype="multipart/form-data"`；AJAX 提交时不要手动设置 `Content-Type`，浏览器会自动生成 multipart boundary。
 

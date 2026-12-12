@@ -35,7 +35,7 @@
     }
 
     const accessKey = form.querySelector('[name="access_key"]');
-    if (!accessKey || !accessKey.value.trim() || accessKey.value === "你的AccessKey") {
+    if (!accessKey || !accessKey.value.trim()) {
       setStatus("提交通道尚未配置完成，请稍后再试。", true);
       return;
     }
@@ -46,6 +46,7 @@
     setStatus("正在提交，请稍候…", false);
 
     try {
+      // FormData + no Content-Type header: the browser adds the multipart boundary itself.
       const formData = new FormData(form);
       const response = await fetch(form.getAttribute("action") || "https://api.web3forms.com/submit", {
         method: "POST",
