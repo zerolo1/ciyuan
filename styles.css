@@ -693,31 +693,6 @@ a,
   transform: scale(1.02);
 }
 
-.artist-media__label {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  left: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 26px;
-  padding: 5px 10px;
-  color: var(--ink-soft);
-  background: rgba(253, 251, 247, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 999px;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  font-size: 8.5px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  line-height: 1;
-  white-space: nowrap;
-  transform: translate(-50%, -50%);
-  transition: background-color 200ms ease-out;
-}
-
 .artist-media--rose {
   background: linear-gradient(145deg, #f9e8eb, #f0e3f4);
 }
@@ -1847,12 +1822,6 @@ div[data-netlify-badge],
 
   .style-chip__label {
     font-size: 9.5px;
-  }
-
-  .artist-media__label {
-    min-height: 24px;
-    padding: 4px 9px;
-    font-size: 8px;
   }
 
   .gallery__title {

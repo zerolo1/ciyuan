@@ -482,7 +482,7 @@
 
     if (artist.image && isImageSource(artist.image)) {
       const image = document.createElement("img");
-      image.alt = artist.name + "的作品展示占位图";
+      image.alt = artist.name + "的作品图片";
       image.loading = visibleIndex === 0 ? "eager" : "lazy";
       image.decoding = "async";
       image.referrerPolicy = "no-referrer";
@@ -495,12 +495,6 @@
       image.src = artist.image;
       media.append(image);
     }
-
-    const mediaLabel = document.createElement("span");
-    mediaLabel.className = "artist-media__label";
-    mediaLabel.setAttribute("aria-hidden", "true");
-    mediaLabel.textContent = "作品展示";
-    media.append(mediaLabel);
 
     const body = document.createElement("div");
     body.className = "artist-body";
