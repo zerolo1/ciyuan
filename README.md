@@ -43,20 +43,18 @@ npx serve -l 8000
 | `join.css` | 入驻申请表的独立样式 |
 | `join.js` | 入驻申请提交、成功和失败状态 |
 
-## 入驻按钮与 Netlify Forms
+## 入驻按钮与 Web3Forms
 
-页面右下角的「免费入驻」会在新标签页打开 [join.html](join.html)，表单会直接提交到 Netlify Forms。
+页面右下角的「免费入驻」会在新标签页打开 [join.html](join.html)，表单会直接提交到 Web3Forms。
 
-表单使用 **Netlify Forms** 收集，表单名为 `join-application`，访客不需要登录腾讯文档。要让它真正收到提交，需满足：
+部署前必须完成：
 
-1. 网站确实部署在 Netlify，而不是只部署在 GitHub Pages。
-2. 部署后进入 Netlify 后台 → **Forms**，确认能看到 `join-application`。
-3. 在 **Forms → Form notifications** 中配置邮件通知（可选，但建议开启）。
-4. 本地 `python -m http.server` 或 GitHub Pages 环境下，表单界面可以预览，但提交接口只有 Netlify 提供。
+1. 在 Web3Forms 后台创建一个 Access Key。
+2. 打开 `join.html`，把 `<input type="hidden" name="access_key" value="你的AccessKey">` 的 `你的AccessKey` 替换为真实 Key。
+3. 在 Web3Forms 后台配置接收通知的邮箱，并建议设置允许提交的域名。
+4. **文件附件是 Web3Forms 的 Pro 功能**；如果当前套餐不支持附件，文字字段仍会提交，但作品图片不会收到。
 
-如果 Netlify 后台没有出现表单，重新触发一次 Netlify 部署，并确认 `join.html` 包含在发布目录中。
-
-作品图片使用三个独立的文件字段（`work_image_1` / `work_image_2` / `work_image_3`），每张不超过 2MB、合计不超过 6MB。Netlify Forms 的规则是每个字段只能接收一个文件，整次提交上限 8MB；AJAX 提交文件时不要手动设置 `Content-Type`。
+作品图片使用三个独立的文件字段（`work_image_1` / `work_image_2` / `work_image_3`），每张不超过 2MB、总计不超过 4.8MB。表单保留 `enctype="multipart/form-data"`；AJAX 提交时不要手动设置 `Content-Type`，浏览器会自动生成 multipart boundary。
 
 ## 添加一位创作者
 
@@ -102,9 +100,7 @@ npx serve -l 8000
 
 ## 发布
 
-主图鉴页面可以部署到任意静态托管，但**站内入驻申请表必须部署在 Netlify 上**才能收到提交。推荐把整个 `xining-makeup-atlas` 文件夹部署到同一个 Netlify 站点，这样表单和主图鉴都能正常工作。
-
-如果只部署到 GitHub Pages 等其他静态托管，`join.html` 的界面可以打开，但提交会因为缺少 Netlify Forms 接口而失败。
+主图鉴和入驻申请表都可以部署到任意静态托管。表单提交依赖 Web3Forms 外部接口，因此访客浏览器需要能够访问 `https://api.web3forms.com`；后端表单内容会出现在 Web3Forms 后台并按后台配置发送邮件通知。
 
 ## 收录提醒
 

@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FDFBF7'/%3E%3Cpath fill='%23E7A2AF' d='M32 10l5.6 16.4L54 32l-16.4 5.6L32 54l-5.6-16.4L10 32l16.4-5.6z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="join.css?v=20261212-2">
+  <link rel="stylesheet" href="join.css?v=20261212-3">
 </head>
 <body class="join-page">
   <main class="join-shell">
@@ -54,15 +54,14 @@
         id="joinForm"
         name="join-application"
         method="POST"
-        action="/"
+        action="https://api.web3forms.com/submit"
         enctype="multipart/form-data"
-        data-netlify="true"
-        netlify-honeypot="bot-field"
         aria-describedby="joinPrivacy"
       >
-        <input type="hidden" name="form-name" value="join-application">
+        <!-- 将 value 替换为 Web3Forms 后台生成的真实 Access Key -->
+        <input type="hidden" name="access_key" value="你的AccessKey">
         <p class="join-honeypot" aria-hidden="true">
-          <label>请勿填写：<input type="text" name="bot-field" tabindex="-1" autocomplete="off"></label>
+          <label>请勿勾选：<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label>
         </p>
 
         <div class="join-fields">
@@ -142,7 +141,7 @@
                 <button class="join-upload__remove" type="button" aria-label="移除作品图片 3" hidden>×</button>
               </div>
             </div>
-            <span class="join-hint" id="joinUploadHint">支持常见图片格式，单张不超过 2MB，最多 3 张，提交时会随申请一起上传。</span>
+            <span class="join-hint" id="joinUploadHint">支持常见图片格式，单张不超过 2MB，总计不超过 4.8MB，最多 3 张，提交时会随申请一起上传。</span>
             <p class="join-upload__error" id="joinUploadError" role="alert" hidden></p>
           </div>
         </div>
@@ -179,6 +178,6 @@
     </footer>
   </main>
 
-  <script src="join.js?v=20261212-2" defer></script>
+  <script src="join.js?v=20261212-3" defer></script>
 </body>
 </html>

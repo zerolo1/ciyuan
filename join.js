@@ -16,7 +16,7 @@
   const previewUrls = new Map();
 
   const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
-  const MAX_TOTAL_BYTES = 6 * 1024 * 1024;
+  const MAX_TOTAL_BYTES = 4.8 * 1024 * 1024;
 
   let submitting = false;
 
@@ -34,6 +34,12 @@
       return;
     }
 
+    const accessKey = form.querySelector('[name="access_key"]');
+    if (!accessKey || !accessKey.value.trim() || accessKey.value === "你的AccessKey") {
+      setStatus("提交通道尚未配置完成，请稍后再试。", true);
+      return;
+    }
+
     submitting = true;
     clearUploadError();
     setSubmitState(true);
@@ -41,13 +47,21 @@
 
     try {
       const formData = new FormData(form);
-      const response = await fetch(form.getAttribute("action") || "/", {
+      const response = await fetch(form.getAttribute("action") || "https://api.web3forms.com/submit", {
         method: "POST",
         body: formData
       });
 
-      if (!response.ok) {
-        throw new Error("HTTP " + response.status);
+      let result = null;
+      try {
+        result = await response.json();
+      } catch (parseError) {
+        result = null;
+      }
+
+      if (!response.ok || !result || result.success !== true) {
+        const message = result && (result.message || (result.body && result.body.message));
+        throw new Error(message || "HTTP " + response.status);
       }
 
       showSuccess();
@@ -89,7 +103,7 @@
 
       if (getUploadedBytes() > MAX_TOTAL_BYTES) {
         resetUploadSlot(slot);
-        showUploadError("作品图片总大小不能超过 6MB。");
+        showUploadError("作品图片总大小不能超过 4.8MB。");
         return;
       }
 
