@@ -1,7 +1,9 @@
 (function () {
   "use strict";
 
-  const DATA_URL = "./data.json";
+  const DATA_URL = String(
+    (window.CIYUAN_CONFIG && window.CIYUAN_CONFIG.dataEndpoint) || ""
+  ).trim();
   const ALL_ROLES = "全部";
   const ALL_STYLES = "全部";
   const FILTER_CATEGORIES = [ALL_ROLES, "妆娘", "毛娘", "摄影", "道具"];
@@ -155,19 +157,24 @@
     showLoading();
 
     try {
-      const response = await fetch(DATA_URL, { cache: "no-store" });
+      if (!DATA_URL) {
+        throw new Error("MISSING_FEISHU_ENDPOINT");
+      }
+
+      const response = await fetch(DATA_URL, {
+        cache: "no-store",
+        headers: { Accept: "application/json" }
+      });
       if (!response.ok) {
         throw new Error("HTTP " + response.status);
       }
 
       const data = await response.json();
-      if (!Array.isArray(data.artists)) {
-        throw new Error("data.json 缺少 artists 数组。");
-      }
+      const rawArtists = mapFeishuPayload(data);
 
-      const artists = data.artists.map(normalizeArtist).filter(Boolean);
-      if (artists.length !== data.artists.length) {
-        console.warn("图鉴中有部分档案缺少 name，已自动跳过。");
+      const artists = rawArtists.map(normalizeArtist).filter(Boolean);
+      if (artists.length !== rawArtists.length) {
+        console.warn("飞书记录中有部分档案缺少 name，已自动跳过。");
       }
 
       state.artists = artists;
@@ -179,6 +186,277 @@
       console.error("图鉴数据加载失败：", error);
       showError(error);
     }
+  }
+
+  function mapFeishuPayload(payload) {
+    if (Array.isArray(payload)) {
+      return payload
+        .map((item) => (item && item.fields ? mapFeishuRecord(item) : item))
+        .filter(Boolean);
+    }
+
+    if (!payload || typeof payload !== "object") {
+      throw new Error("飞书 Worker 返回了空数据。");
+    }
+
+    if (payload.code !== undefined && payload.code !== 0) {
+      throw new Error(payload.msg || "飞书 Worker 返回错误。");
+    }
+
+    // 兼容已经整理成 { artists: [...] } 的代理。
+    if (Array.isArray(payload.artists)) {
+      return payload.artists;
+    }
+
+    // 兼容两种飞书原始响应：
+    // 1. { data: { has_more, items }, msg }
+    // 2. { has_more, items, total }
+    const data = payload.data && typeof payload.data === "object" ? payload.data : payload;
+    if (Array.isArray(data.items)) {
+      return data.items
+        .map((record) => mapFeishuRecord(record))
+        .filter(Boolean);
+    }
+
+    if (Number(data.total) === 0) {
+      return [];
+    }
+
+    throw new Error("飞书 Worker 返回格式不正确，缺少 data.items。");
+  }
+
+  function getFeishuField(fields, aliases) {
+    const entries = Object.entries(fields || {});
+    const normalize = (value) => String(value || "")
+      .toLowerCase()
+      .replace(/[\s\u00a0_\-—–/\\|｜·•、,，.:：()（）[\]【】<>《》"'“”'']/g, "");
+
+    for (const alias of aliases) {
+      const normalizedAlias = normalize(alias);
+      for (const [key, value] of entries) {
+        if (normalize(key) === normalizedAlias) {
+          return value;
+        }
+      }
+    }
+
+    return undefined;
+  }
+
+  function feishuText(value) {
+    if (value === null || value === undefined) {
+      return "";
+    }
+
+    if (typeof value === "string") {
+      return value.trim();
+    }
+
+    if (typeof value === "number" || typeof value === "boolean") {
+      return String(value);
+    }
+
+    if (Array.isArray(value)) {
+      const richTextOnly = value.length > 0 && value.every((item) => (
+        item && typeof item === "object" && typeof item.text === "string"
+      ));
+      const parts = Array.from(new Set(value.map(feishuText).filter(Boolean)));
+      return parts.join(richTextOnly ? "" : " / ");
+    }
+
+    if (typeof value === "object") {
+      if (typeof value.text === "string") {
+        return value.text.trim();
+      }
+      if (typeof value.link === "string") {
+        return (value.text || value.link).trim();
+      }
+      if (typeof value.name === "string" && !value.file_token) {
+        return value.name.trim();
+      }
+      if (typeof value.value === "string") {
+        return value.value.trim();
+      }
+    }
+
+    return "";
+  }
+
+  function feishuList(value) {
+    if (value === null || value === undefined) {
+      return [];
+    }
+
+    if (Array.isArray(value)) {
+      return Array.from(new Set(value.flatMap((item) => {
+        if (typeof item === "string") {
+          return [item.trim()];
+        }
+        if (item && typeof item === "object") {
+          if (typeof item.text === "string") {
+            return [item.text.trim()];
+          }
+          if (typeof item.name === "string" && !item.file_token) {
+            return [item.name.trim()];
+          }
+          if (typeof item.value === "string") {
+            return [item.value.trim()];
+          }
+        }
+        return [];
+      }).filter(Boolean)));
+    }
+
+    if (typeof value === "string") {
+      return value
+        .split(/[,，、/／;；|｜·]+/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+
+    return [];
+  }
+
+  function feishuImageUrls(value) {
+    const items = Array.isArray(value) ? value : [value];
+    const urls = [];
+
+    for (const item of items) {
+      if (!item) {
+        continue;
+      }
+
+      if (typeof item === "string") {
+        if (/^https?:\/\//i.test(item)) {
+          urls.push(item);
+        }
+        continue;
+      }
+
+      if (typeof item === "object") {
+        const direct = [item.url, item.tmp_url, item.link].find((url) => (
+          typeof url === "string" && /^https?:\/\//i.test(url)
+        ));
+        if (direct) {
+          urls.push(direct);
+          continue;
+        }
+
+        const text = feishuText(item);
+        if (/^https?:\/\//i.test(text)) {
+          urls.push(text);
+        }
+      }
+    }
+
+    return Array.from(new Set(urls));
+  }
+
+  function formatFeishuPrice(value) {
+    const raw = feishuText(value);
+    if (!raw) {
+      return "价格私聊";
+    }
+    if (/^[¥￥]/.test(raw) || /元|起/.test(raw)) {
+      return raw;
+    }
+    if (/^\d+(?:\.\d+)?$/.test(raw)) {
+      return "¥" + raw + " 起";
+    }
+    return raw;
+  }
+
+  function mapFeishuContact(fields) {
+    const explicitPlatform = feishuText(getFeishuField(fields, ["平台", "联系平台"]));
+    const raw = feishuText(getFeishuField(fields, ["联系方式", "联系", "contact"]));
+    const wechat = feishuText(getFeishuField(fields, ["微信号", "微信"]));
+    const qq = feishuText(getFeishuField(fields, ["QQ", "QQ号"]));
+    const email = feishuText(getFeishuField(fields, ["邮箱", "电子邮件"]));
+    const note = feishuText(getFeishuField(fields, ["联系备注", "添加备注"]));
+    const profileUrl = feishuText(getFeishuField(fields, ["主页", "主页链接", "链接"]));
+
+    if (wechat) {
+      return { platform: "微信", account: wechat, note, url: "" };
+    }
+    if (qq) {
+      return { platform: "QQ", account: qq, note, url: "" };
+    }
+    if (email) {
+      return { platform: "邮箱", account: email, note, url: "" };
+    }
+
+    let platform = explicitPlatform;
+    let account = raw;
+    const patterns = [
+      [/^(?:微信号?|vx|wx|wechat)\s*[:：]?\s*/i, "微信"],
+      [/^(?:qq号?)\s*[:：]?\s*/i, "QQ"],
+      [/^(?:邮箱|email|e-mail)\s*[:：]?\s*/i, "邮箱"]
+    ];
+
+    for (const [pattern, inferred] of patterns) {
+      if (pattern.test(account)) {
+        platform = platform || inferred;
+        account = account.replace(pattern, "").trim();
+        break;
+      }
+    }
+
+    if (!platform && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(account)) {
+      platform = "邮箱";
+    } else if (!platform && /^\d{5,10}$/.test(account)) {
+      platform = "QQ";
+    }
+
+    return {
+      platform: platform || "联系方式",
+      account,
+      note,
+      url: /^https?:\/\//i.test(profileUrl) ? profileUrl : ""
+    };
+  }
+
+  function mapFeishuRecord(record) {
+    if (!record || typeof record !== "object") {
+      return null;
+    }
+
+    const fields = record.fields && typeof record.fields === "object" ? record.fields : {};
+    const name = feishuText(getFeishuField(fields, [
+      "名字", "圈名", "CN", "圈名/CN", "姓名", "昵称", "name", "创作者"
+    ]));
+
+    if (!name) {
+      return null;
+    }
+
+    const role = feishuText(getFeishuField(fields, [
+      "服务类型", "职业", "类型", "身份", "role", "type"
+    ])) || "创作者";
+    const imageUrls = feishuImageUrls(getFeishuField(fields, [
+      "作品图", "作品图片", "图片", "展示图", "作品", "照片", "image", "images"
+    ]));
+    const avatarUrls = feishuImageUrls(getFeishuField(fields, ["头像", "avatar"]));
+    const rawLocation = feishuText(getFeishuField(fields, [
+      "地区", "城市", "所在城市", "所在地", "location"
+    ]));
+    const location = /^(无|未填写|暂无)$/.test(rawLocation) ? "" : rawLocation;
+
+    return {
+      id: feishuText(getFeishuField(fields, ["自动编号", "ID", "编号"])) ||
+        record.record_id || record.id || "feishu-" + name,
+      name,
+      type: role,
+      role,
+      avatar: avatarUrls[0] || Array.from(name)[0] || "✦",
+      image: imageUrls[0] || "",
+      images: imageUrls,
+      location,
+      status: feishuText(getFeishuField(fields, ["状态", "接单状态", "档期"])) || "待确认",
+      style: feishuList(getFeishuField(fields, ["风格", "标签", "核心标签", "擅长风格", "style"])),
+      price: formatFeishuPrice(getFeishuField(fields, ["价格", "起步价", "报价", "参考价"])),
+      priceNote: feishuText(getFeishuField(fields, ["价格说明", "价格备注"])),
+      contact: mapFeishuContact(fields)
+    };
   }
 
   function normalizeArtist(artist) {
@@ -355,7 +633,7 @@
   function collectStyles(artists) {
     const dynamicStyles = [];
 
-    // 从 data.json 当前所有创作者身上提取 styles。
+    // 从飞书记录的当前所有创作者身上提取 styles。
     artists.forEach((artist) => {
       artist.styles.forEach((style) => {
         if (style !== ALL_STYLES && !dynamicStyles.includes(style)) {
@@ -721,19 +999,19 @@
   }
 
   function getErrorMessage(error) {
-    if (window.location.protocol === "file:") {
-      return "浏览器不允许网页直接读取本地 data.json。请在当前文件夹启动一个本地服务器，例如运行 python -m http.server 8000，再打开 http://localhost:8000。";
+    if (error && error.message === "MISSING_FEISHU_ENDPOINT") {
+      return "飞书数据接口尚未配置。请部署 feishu-worker，并在 feishu-config.js 中填写 Worker 的 /creators 地址。";
     }
 
     if (error instanceof SyntaxError) {
-      return "data.json 的格式有误，请检查逗号、引号和括号是否完整。";
+      return "飞书数据代理返回的内容不是有效 JSON，请检查 Worker 是否正常运行。";
     }
 
     if (error && /^HTTP \d+/.test(error.message)) {
-      return "没能读取 data.json（" + error.message + "），请确认文件已经上传，并与网页放在同一目录。";
+      return "飞书数据接口请求失败（" + error.message + "）。请检查 Worker 地址、CORS 和飞书表格权限。";
     }
 
-    return "请确认 data.json 与网页位于同一目录，且文件内容使用的是有效 JSON 格式。";
+    return "无法从飞书多维表格读取创作者数据，请检查 Worker 日志、飞书应用权限和表格配置。";
   }
 
   function openContact(artist, palette) {
