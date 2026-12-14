@@ -1,9 +1,12 @@
 (function () {
   "use strict";
 
-  const DATA_URL = String(
-    (window.CIYUAN_CONFIG && window.CIYUAN_CONFIG.dataEndpoint) || ""
-  ).trim();
+  const CONFIG = window.CIYUAN_CONFIG || {};
+  const DATA_URL = String(CONFIG.dataEndpoint || "").trim();
+  const IMAGE_URL = String(
+    CONFIG.imageEndpoint ||
+    (DATA_URL ? new URL("image/", DATA_URL).toString() : "")
+  ).trim().replace(/\/+$/, "/");
   const ALL_ROLES = "全部";
   const ALL_STYLES = "全部";
   const FILTER_CATEGORIES = [ALL_ROLES, "妆娘", "毛娘", "摄影", "道具"];
@@ -317,7 +320,7 @@
     return [];
   }
 
-  function feishuImageUrls(value) {
+  function feishuImageUrls(value, imageBase) {
     const items = Array.isArray(value) ? value : [value];
     const urls = [];
 
@@ -334,6 +337,11 @@
       }
 
       if (typeof item === "object") {
+        if (item.file_token) {
+          urls.push(imageBase + encodeURIComponent(item.file_token));
+          continue;
+        }
+
         const direct = [item.url, item.tmp_url, item.link].find((url) => (
           typeof url === "string" && /^https?:\/\//i.test(url)
         ));
@@ -358,6 +366,9 @@
       return "价格私聊";
     }
     if (/^[¥￥]/.test(raw) || /元|起/.test(raw)) {
+      if (/^\d+(?:\.\d+)?\s*起$/.test(raw)) {
+        return "¥" + raw.replace(/\s*起$/, "") + " 起";
+      }
       return raw;
     }
     if (/^\d+(?:\.\d+)?$/.test(raw)) {
@@ -434,8 +445,8 @@
     ])) || "创作者";
     const imageUrls = feishuImageUrls(getFeishuField(fields, [
       "作品图", "作品图片", "图片", "展示图", "作品", "照片", "image", "images"
-    ]));
-    const avatarUrls = feishuImageUrls(getFeishuField(fields, ["头像", "avatar"]));
+    ]), IMAGE_URL);
+    const avatarUrls = feishuImageUrls(getFeishuField(fields, ["头像", "avatar"]), IMAGE_URL);
     const rawLocation = feishuText(getFeishuField(fields, [
       "地区", "城市", "所在城市", "所在地", "location"
     ]));

@@ -20,6 +20,7 @@ Worker 返回飞书原始 JSON（记录在 `data.items` 或顶层 `items`，字�
 - `联系方式` → `contact`
 - `自动编号` / `record_id` → `id`
 - 如果后续加入 `作品图` / `图片` / `头像` 字段，也会自动识别
+- `作品` 字段里的附件会读取 `file_token`，拼成 `https://feishu.3449529491.workers.dev/image/${file_token}` 后作为卡片图片
 
 启动静态服务器预览：
 
