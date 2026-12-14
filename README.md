@@ -41,30 +41,13 @@ python -m http.server 8000
 | `app.js` | 请求飞书 Worker、筛选、渲染卡片、复制联系方式 |
 | `feishu-config.js` | 飞书 Worker 接口地址 |
 | `data.json` | 旧版静态数据，仅保留备份，前端不再读取 |
-| `join.html` | 无需登录的站内入驻申请表 |
-| `join.css` | 入驻申请表的独立样式 |
-| `join.js` | 入驻申请提交、成功和失败状态 |
+## 免费入驻表单
 
-## 入驻按钮与 Web3Forms
+页面右下角的「免费入驻」会通过 `target="_blank"` 在新标签页打开飞书收集表：
 
-页面右下角的「免费入驻」会在新标签页打开 [join.html](join.html)，表单会直接提交到 Web3Forms。
+<https://pcnpmolfqqy4.feishu.cn/share/base/form/shrcniZ9bSAJhHzuIKkarU9pDv6>
 
-部署前必须完成：
-
-1. Access Key 已写入 `join.html` 的隐藏字段；如需更换，更新该字段的 `value`。
-2. 在 Web3Forms 后台配置接收通知的邮箱，并建议设置允许提交的域名。
-
-作品展示已改为线下联系主理人：表单下方会提示添加主理人联系方式 `15597696271`。申请表中的普通字段继续通过 Web3Forms 提交，AJAX 使用 `FormData`，不要手动设置 `Content-Type`。
-
-## 旧版申请转 data.json 工具（已停用）
-
-[打开申请转 JSON 工具](tools/application-to-json.html)，也可以直接双击这个 HTML 文件在本地打开。工具完全在浏览器本地运行，不会上传申请内容。
-
-当前页面数据来自飞书多维表格，这个工具只用于旧版静态数据迁移，不再是日常维护入口。
-
-1. 把 Web3Forms 发来的纯文本申请整段粘贴到左侧。
-2. 工具会自动识别圈名、服务类型、城市、起步价、标签和联系方式；识别不完整时在右侧手动补全。
-3. 核对 JSON 预览，用「复制 JSON 对象」或「复制为数组项（带逗号）」放到 `data.json` 的 `artists` 数组中。
+按钮只做外链跳转，不再使用 Web3Forms，也没有站内申请弹窗。
 
 ## 旧版静态数据维护（已停用）
 
@@ -110,7 +93,7 @@ python -m http.server 8000
 
 ## 发布
 
-主图鉴和入驻申请表都可以部署到任意静态托管。表单提交依赖 Web3Forms 外部接口，因此访客浏览器需要能够访问 `https://api.web3forms.com`；后端表单内容会出现在 Web3Forms 后台并按后台配置发送邮件通知。
+主图鉴可以部署到任意静态托管。入驻申请通过飞书外部收集表完成，不需要额外的后端或 Web3Forms 配置。
 
 ## 收录提醒
 
