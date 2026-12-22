@@ -1713,6 +1713,12 @@ div[data-netlify-badge],
     grid-row: auto;
   }
 
+  /* 覆盖基础样式里 nth-child 的跨列规则，避免移动端隐式列导致卡片错位 */
+  .card-grid[data-count] > .artist-card:nth-child(n) {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
   .card-grid[data-count] > .artist-card:first-child {
     grid-column: 1 / -1;
   }
@@ -1851,6 +1857,11 @@ div[data-netlify-badge],
   .card-grid[data-count] > .artist-card,
   .card-grid[data-count] > .artist-card:first-child {
     grid-column: auto;
+  }
+
+  .card-grid[data-count] > .artist-card:nth-child(n) {
+    grid-column: auto;
+    grid-row: auto;
   }
 
   .artist-card,
