@@ -4,13 +4,21 @@
 
 ## 数据源：飞书多维表格
 
-前端已经不再读取本地 `data.json`，改为请求：
+手机网络无法直接访问 `workers.dev`（DNS 被污染/连接被重置），所以前端不再直接请求 Worker，而是读取由 GitHub Actions 自动同步的飞书快照：
 
 ```text
-https://feishu.3449529491.workers.dev/
+feishu-snapshot.json
+images/feishu/
 ```
 
-Worker 返回飞书原始 JSON（记录在 `data.items` 或顶层 `items`，字段在 `fields`），`app.js` 会把这些字段映射成现有卡片结构：
+`.github/workflows/sync-feishu.yml` 每 15 分钟运行一次（也可在 Actions 页手动触发 `Sync Feishu creators`）：
+
+1. 在 GitHub 外网环境请求 `https://feishu.3449529491.workers.dev/`。
+2. 下载 `作品` 字段里的附件到 `images/feishu/`。
+3. 写入 `feishu-snapshot.json`（同步状态只写入工作流日志，不提交到仓库）。
+4. 自动提交并触发 GitHub Pages 重新部署。
+
+前端读取 `feishu-snapshot.json`，`app.js` 会把 `data.items[].fields` 映射成现有卡片结构：
 
 - `名字` → `name`
 - `服务类型` → `role` / `type`
@@ -20,7 +28,7 @@ Worker 返回飞书原始 JSON（记录在 `data.items` 或顶层 `items`，字�
 - `联系方式` → `contact`
 - `自动编号` / `record_id` → `id`
 - 如果后续加入 `作品图` / `图片` / `头像` 字段，也会自动识别
-- `作品` 字段里的附件会读取 `file_token`，拼成 `https://feishu.3449529491.workers.dev/image/${file_token}` 后作为卡片图片
+- `作品` 字段里的附件使用同步下来的 `local_url` 作为卡片图片；没有本地图片时才会回退到 Worker 图片代理
 
 启动静态服务器预览：
 
@@ -31,7 +39,7 @@ python -m http.server 8000
 
 然后打开 <http://127.0.0.1:8000>。
 
-> 不要把飞书 `app_secret` 写进前端。`feishu-config.js` 只保存公开的 Worker 地址；如果 Worker 地址变化，修改该文件即可。
+> 不要把飞书 `app_secret` 写进前端或仓库。`feishu-config.js` 只保存公开的数据快照地址；如果 Worker 地址变化，修改同步脚本里的 `WORKER`。
 
 ## 文件说明
 
@@ -39,9 +47,13 @@ python -m http.server 8000
 | --- | --- |
 | `index.html` | 页面结构、标题与底部声明 |
 | `styles.css` | 配色、卡片、动画与响应式样式 |
-| `app.js` | 请求飞书 Worker、筛选、渲染卡片、复制联系方式 |
-| `feishu-config.js` | 飞书 Worker 接口地址 |
+| `app.js` | 读取飞书快照、筛选、渲染卡片、复制联系方式 |
+| `feishu-config.js` | 飞书快照地址与图片兜底地址 |
+| `feishu-snapshot.json` | 自动同步的飞书数据快照 |
+| `images/feishu/` | 自动同步的作品图片 |
+| `.github/workflows/sync-feishu.yml` | 每 15 分钟同步飞书并触发 Pages 部署 |
 | `data.json` | 旧版静态数据，仅保留备份，前端不再读取 |
+
 ## 免费入驻表单
 
 页面右下角的「免费入驻」会通过 `target="_blank"` 在新标签页打开飞书收集表：

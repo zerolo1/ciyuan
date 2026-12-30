@@ -154,10 +154,6 @@ def sync() -> dict:
                         }
                     )
 
-        payload["_snapshot"] = {
-            "syncedAt": status["syncedAt"],
-            "source": "feishu-bitable",
-        }
         SNAPSHOT_PATH.write_text(
             json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",

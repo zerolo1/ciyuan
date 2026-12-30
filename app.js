@@ -164,10 +164,18 @@
         throw new Error("MISSING_FEISHU_ENDPOINT");
       }
 
-      const response = await fetch(DATA_URL, {
-        cache: "no-store",
-        headers: { Accept: "application/json" }
-      });
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+      let response;
+      try {
+        response = await fetch(DATA_URL, {
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+          signal: controller.signal
+        });
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
       if (!response.ok) {
         throw new Error("HTTP " + response.status);
       }
@@ -320,6 +328,17 @@
     return [];
   }
 
+  function resolveFeishuAsset(path) {
+    try {
+      const base = DATA_URL
+        ? new URL(DATA_URL, window.location.href)
+        : new URL(window.location.href);
+      return new URL(path, base).href;
+    } catch (error) {
+      return path;
+    }
+  }
+
   function feishuImageUrls(value, imageBase) {
     const items = Array.isArray(value) ? value : [value];
     const urls = [];
@@ -337,6 +356,11 @@
       }
 
       if (typeof item === "object") {
+        if (typeof item.local_url === "string" && item.local_url.trim()) {
+          urls.push(resolveFeishuAsset(item.local_url.trim()));
+          continue;
+        }
+
         if (item.file_token) {
           urls.push(imageBase + encodeURIComponent(item.file_token));
           continue;
@@ -1011,18 +1035,22 @@
 
   function getErrorMessage(error) {
     if (error && error.message === "MISSING_FEISHU_ENDPOINT") {
-      return "飞书数据接口尚未配置。请部署 feishu-worker，并在 feishu-config.js 中填写 Worker 的 /creators 地址。";
+      return "飞书数据接口尚未配置。请检查 feishu-config.js 中的 dataEndpoint。";
+    }
+
+    if (error && error.name === "AbortError") {
+      return "数据加载超时，请稍后重试。";
     }
 
     if (error instanceof SyntaxError) {
-      return "飞书数据代理返回的内容不是有效 JSON，请检查 Worker 是否正常运行。";
+      return "飞书数据快照不是有效 JSON，请稍后重试或查看 GitHub Actions 同步记录。";
     }
 
     if (error && /^HTTP \d+/.test(error.message)) {
-      return "飞书数据接口请求失败（" + error.message + "）。请检查 Worker 地址、CORS 和飞书表格权限。";
+      return "飞书数据快照读取失败（" + error.message + "）。请稍后重试，或查看 GitHub Actions 同步记录。";
     }
 
-    return "无法从飞书多维表格读取创作者数据，请检查 Worker 日志、飞书应用权限和表格配置。";
+    return "无法读取飞书创作者数据，请稍后重试，或查看 GitHub Actions 同步记录。";
   }
 
   function openContact(artist, palette) {
